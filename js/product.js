@@ -150,7 +150,22 @@
       return true;
     }
     root.querySelector('[data-buy]')?.addEventListener('click', () => { if (add()) U.toast('Adicionado ao carrinho ✓'); });
-    root.querySelector('[data-buynow]')?.addEventListener('click', () => { if (add()) location.href = 'cart.html'; });
+   root.querySelector('[data-buynow]')?.addEventListener('click', () => {
+
+  const numero = '5515981394961';
+
+  const mensagem =
+    `Olá! Tenho interesse no produto:\n\n` +
+    `${product.name}\n` +
+    `Preço: R$ ${product.price}\n\n` +
+    `Pode me enviar mais informações?`;
+
+  window.open(
+    `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`,
+    '_blank'
+  );
+
+});;
   }
 
   async function loadReviews() {
