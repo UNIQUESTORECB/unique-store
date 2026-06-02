@@ -152,7 +152,7 @@
     root.querySelector('[data-buy]')?.addEventListener('click', () => { if (add()) U.toast('Adicionado ao carrinho ✓'); });
    root.querySelector('[data-buynow]')?.addEventListener('click', () => {
 
-  const numero = '5515981394961';
+  const numero = '5515997467695';
 
   const mensagem =
     `Olá! Tenho interesse no produto:\n\n` +
