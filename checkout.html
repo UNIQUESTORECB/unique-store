@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout — UNIQUE STORE</title>
+  <meta name="robots" content="noindex" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    .ck-head{padding:clamp(36px,5vw,64px) 0 2rem;text-align:center}
+    .ck-head h1{font-size:clamp(2.2rem,5vw,3.2rem)}
+    .ck-layout{display:grid;grid-template-columns:1fr 380px;gap:3rem;align-items:start;padding-bottom:5rem}
+    .ck-section{margin-bottom:2.4rem}
+    .ck-section h3{font-family:var(--font-body);font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;
+      padding-bottom:.8rem;border-bottom:1px solid var(--grey-200);margin-bottom:1.4rem;display:flex;gap:.6rem;align-items:center}
+    .ck-section h3 .n{width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:.72rem}
+    .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+    .field{display:flex;flex-direction:column;gap:.4rem}
+    .field.full{grid-column:1/-1}
+    .field label{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--grey-600)}
+    .field input,.field select{padding:.85rem 1rem;border:1px solid var(--grey-200);font-family:inherit;font-size:.92rem;outline:none;background:#fff}
+    .field input:focus,.field select:focus{border-color:var(--gold)}
+    .pay-opts{display:grid;gap:10px}
+    .pay-opt{display:flex;align-items:center;gap:1rem;padding:1.1rem 1.3rem;border:1px solid var(--grey-200);cursor:pointer;transition:.25s}
+    .pay-opt:hover{border-color:var(--grey-400)}
+    .pay-opt.active{border-color:var(--gold);background:#fffdf8}
+    .pay-opt input{accent-color:var(--gold)}
+    .pay-opt .tag{margin-left:auto;font-size:.72rem;color:var(--gold-deep);letter-spacing:.08em}
+    .summary{background:var(--grey-100);padding:2.2rem;position:sticky;top:24px}
+    .sum-item{display:flex;gap:.9rem;padding:.7rem 0;border-bottom:1px solid var(--grey-200);font-size:.86rem}
+    .sum-item img{width:48px;height:60px;object-fit:cover;background:#fff}
+    .sum-item .q{color:var(--grey-400)}
+    .sum-row{display:flex;justify-content:space-between;padding:.5rem 0;font-size:.92rem;color:var(--grey-600)}
+    .sum-row.total{border-top:1px solid var(--grey-200);margin-top:.6rem;padding-top:1rem;color:var(--ink);font-size:1.2rem}
+    @media(max-width:840px){.ck-layout{grid-template-columns:1fr}.summary{position:static}.field-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="promo-bar" data-promo-bar></div>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="index.html" style="margin:0 auto">UNIQUE<span>.</span></a>
+    </div>
+  </header>
+
+  <div class="container ck-head">
+    <span class="eyebrow">Pagamento Seguro</span>
+    <h1>Finalizar Compra</h1>
+  </div>
+
+  <div class="container">
+    <form class="ck-layout" data-checkout-form>
+      <div>
+        <!-- Dados do cliente -->
+        <div class="ck-section">
+          <h3><span class="n">1</span> Seus Dados</h3>
+          <div class="field-grid">
+            <div class="field full"><label>Nome completo</label><input name="name" required /></div>
+            <div class="field"><label>E-mail</label><input type="email" name="email" required /></div>
+            <div class="field"><label>Telefone / WhatsApp</label><input name="phone" required placeholder="(00) 00000-0000" /></div>
+            <div class="field"><label>CPF</label><input name="cpf" placeholder="000.000.000-00" /></div>
+          </div>
+        </div>
+
+        <!-- Endereço -->
+        <div class="ck-section">
+          <h3><span class="n">2</span> Endereço de Entrega</h3>
+          <div class="field-grid">
+            <div class="field"><label>CEP</label><input name="cep" id="cep" placeholder="00000-000" /></div>
+            <div class="field"><label>Número</label><input name="number" /></div>
+            <div class="field full"><label>Rua / Logradouro</label><input name="street" /></div>
+            <div class="field"><label>Bairro</label><input name="district" /></div>
+            <div class="field"><label>Complemento</label><input name="complement" /></div>
+            <div class="field"><label>Cidade</label><input name="city" /></div>
+            <div class="field"><label>Estado</label>
+              <select name="state">
+                <option value="">UF</option>
+                <option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option>
+                <option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option>
+                <option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option>
+                <option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option>
+                <option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option>
+                <option>SE</option><option>TO</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pagamento -->
+        <div class="ck-section">
+          <h3><span class="n">3</span> Pagamento</h3>
+          <div class="pay-opts">
+            <label class="pay-opt active"><input type="radio" name="pay" value="pix" checked /> Pix <span class="tag">10% OFF</span></label>
+            <label class="pay-opt"><input type="radio" name="pay" value="cartao" /> Cartão de Crédito <span class="tag">até 12x</span></label>
+            <label class="pay-opt"><input type="radio" name="pay" value="mercadopago" /> Mercado Pago</label>
+            <label class="pay-opt"><input type="radio" name="pay" value="whatsapp" /> Finalizar via WhatsApp</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumo -->
+      <aside class="summary">
+        <h3 style="font-family:var(--font-display);font-size:1.6rem;margin-bottom:1rem">Resumo do Pedido</h3>
+        <div data-summary-items></div>
+        <div class="sum-row"><span>Subtotal</span><span data-subtotal></span></div>
+        <div class="sum-row"><span>Frete</span><span data-shipping></span></div>
+        <div class="sum-row" data-discount-row style="display:none;color:var(--gold-deep)"><span>Desconto Pix</span><span data-discount></span></div>
+        <div class="sum-row total"><span>Total</span><span data-total></span></div>
+        <button class="btn btn-block" type="submit" style="margin-top:1.4rem" data-submit>Confirmar Pedido</button>
+        <a class="btn btn-ghost btn-block" href="cart.html" style="margin-top:10px">Voltar ao carrinho</a>
+        <p style="font-size:.72rem;color:var(--grey-400);text-align:center;margin-top:1rem">🔒 Seus dados estão protegidos</p>
+      </aside>
+    </form>
+  </div>
+
+  <script src="js/supabase-config.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/checkout.js"></script>
+</body>
+</html>

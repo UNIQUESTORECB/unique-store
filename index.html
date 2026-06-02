@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- SEO -->
+  <title>UNIQUE STORE — Moda Masculina Premium</title>
+  <meta name="description" content="UNIQUE STORE — moda masculina premium. Camisetas, calças, bermudas, moletons, tênis, relógios e acessórios com design de grife. Frete grátis acima de R$399." />
+  <meta name="keywords" content="moda masculina, roupas premium, camisetas, calças, tênis, relógios masculinos, acessórios, UNIQUE STORE" />
+  <meta name="author" content="UNIQUE STORE" />
+  <link rel="canonical" href="https://www.uniquestore.com.br/" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- Open Graph / Redes sociais -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="UNIQUE STORE" />
+  <meta property="og:title" content="UNIQUE STORE — Moda Masculina Premium" />
+  <meta property="og:description" content="Vista a sua essência. Peças premium com acabamento de grife." />
+  <meta property="og:image" content="https://www.uniquestore.com.br/assets/og-image.jpg" />
+  <meta property="og:url" content="https://www.uniquestore.com.br/" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Dados estruturados (Schema.org) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Store",
+    "name": "UNIQUE STORE",
+    "description": "Moda masculina premium",
+    "image": "https://www.uniquestore.com.br/assets/og-image.jpg",
+    "url": "https://www.uniquestore.com.br/"
+  }
+  </script>
+
+  <!-- Fontes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <!-- Barra de promoção (editável no painel) -->
+  <div class="promo-bar" data-promo-bar>FRETE GRÁTIS acima de R$ 399 • 10% OFF no PIX</div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container nav">
+      <button class="nav-toggle" aria-label="Menu"><span></span><span></span><span></span></button>
+      <a class="brand" href="index.html">UNIQUE<span>.</span></a>
+      <nav class="nav-links">
+        <a href="index.html">Início</a>
+        <a href="catalog.html">Catálogo</a>
+        <a href="catalog.html?cat=tenis">Tênis</a>
+        <a href="catalog.html?cat=relogios">Relógios</a>
+        <a href="catalog.html?cat=acessorios">Acessórios</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="icon-btn" href="catalog.html" aria-label="Buscar">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </a>
+        <a class="icon-btn" href="admin/login.html" aria-label="Conta">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+        </a>
+        <a class="icon-btn" href="cart.html" aria-label="Carrinho">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>
+          <span class="cart-count" data-cart-count>0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" id="hero">
+    <div class="container">
+      <div class="hero-inner">
+        <span class="eyebrow reveal">Coleção Atemporal</span>
+        <h1 class="reveal" data-d="1">Vista a sua <em>essência</em>.</h1>
+        <p class="reveal" data-d="2" data-hero-sub>Moda masculina premium com acabamento de grife. Peças pensadas para quem entende que elegância é detalhe.</p>
+        <div class="reveal" data-d="3">
+          <a class="btn btn-light" href="catalog.html" data-hero-cta>Ver Coleção</a>
+        </div>
+      </div>
+    </div>
+    <span class="scroll-cue">Role</span>
+  </section>
+
+  <!-- Categorias -->
+  <section class="section" id="categorias">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="divider"></div>
+        <h2>Explore por Categoria</h2>
+        <p>Do casual ao sofisticado — encontre a peça certa para cada ocasião.</p>
+      </div>
+      <div class="cat-grid" data-categories>
+        <!-- preenchido via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Produtos em destaque -->
+  <section class="section" id="destaques" style="padding-top:0;">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Seleção UNIQUE</span>
+        <h2>Produtos em Destaque</h2>
+      </div>
+      <div class="product-grid" data-featured>
+        <div class="sk-card skeleton"></div><div class="sk-card skeleton"></div>
+        <div class="sk-card skeleton"></div><div class="sk-card skeleton"></div>
+      </div>
+      <div style="text-align:center; margin-top:3rem;" class="reveal">
+        <a class="btn btn-ghost" href="catalog.html">Ver todo o catálogo</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Banner promocional -->
+  <section class="feature-band">
+    <div class="container reveal">
+      <span class="eyebrow" style="color:var(--gold)">Edição Limitada</span>
+      <h2>Detalhes que fazem a <em>diferença</em>.</h2>
+      <p>Materiais nobres, caimento perfeito e um padrão de qualidade que você sente ao vestir.</p>
+      <a class="btn btn-light" href="catalog.html">Comprar Agora</a>
+    </div>
+  </section>
+
+  <!-- Pilares -->
+  <section class="pillars">
+    <div class="pillar reveal">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.4"><path d="M3 7h18l-2 13H5z"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg>
+      <h4>Qualidade Premium</h4>
+      <p>Curadoria rigorosa de materiais e acabamentos.</p>
+    </div>
+    <div class="pillar reveal" data-d="1">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.4"><path d="M5 12l5 5L20 6"/></svg>
+      <h4>Compra Segura</h4>
+      <p>Pagamento protegido via Pix e cartão.</p>
+    </div>
+    <div class="pillar reveal" data-d="2">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.4"><path d="M3 13h13V6H3zM16 9h3l2 3v4h-5z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>
+      <h4>Entrega para Todo Brasil</h4>
+      <p>Frete grátis em compras acima de R$ 399.</p>
+    </div>
+  </section>
+
+  <!-- Depoimentos -->
+  <section class="section testimonials">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="divider"></div>
+        <h2>O que dizem nossos clientes</h2>
+      </div>
+      <div class="testi-grid">
+        <figure class="testi reveal">
+          <div class="stars">★★★★★</div>
+          <blockquote>“Qualidade impecável. A camiseta tem um caimento absurdo e o tecido é premium de verdade.”</blockquote>
+          <figcaption class="who">Rafael M. — São Paulo</figcaption>
+        </figure>
+        <figure class="testi reveal" data-d="1">
+          <div class="stars">★★★★★</div>
+          <blockquote>“Entrega rápida e embalagem de luxo. Senti que comprei de uma grande marca.”</blockquote>
+          <figcaption class="who">Bruno A. — Belo Horizonte</figcaption>
+        </figure>
+        <figure class="testi reveal" data-d="2">
+          <div class="stars">★★★★★</div>
+          <blockquote>“O relógio superou as expectativas. Virei cliente fiel da UNIQUE.”</blockquote>
+          <figcaption class="who">Diego S. — Curitiba</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Newsletter -->
+  <section class="section newsletter">
+    <div class="container reveal">
+      <span class="eyebrow">Fique por dentro</span>
+      <h2 style="font-size:clamp(2rem,5vw,3.2rem);margin:.8rem 0">Receba lançamentos e ofertas exclusivas</h2>
+      <form onsubmit="UStore.toast('Inscrição registrada!');return false;">
+        <input type="email" placeholder="Seu melhor e-mail" required />
+        <button class="btn" type="submit">Assinar</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand">UNIQUE<span style="color:var(--gold)">.</span></div>
+          <p>Moda masculina premium. Peças com identidade, feitas para durar e impressionar.</p>
+          <div class="socials">
+            <a href="#" data-link-instagram aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
+            <a href="#" data-link-facebook aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M14 8h2V5h-2a4 4 0 0 0-4 4v2H8v3h2v6h3v-6h2.5l.5-3H13V9a1 1 0 0 1 1-1z"/></svg></a>
+            <a href="#" data-link-whatsapp aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M21 12a9 9 0 0 1-13 8l-5 1 1-5A9 9 0 1 1 21 12z"/><path d="M9 9c0 4 3 6 6 6"/></svg></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h5>Loja</h5>
+          <a href="catalog.html?cat=camisetas">Camisetas</a>
+          <a href="catalog.html?cat=calcas">Calças</a>
+          <a href="catalog.html?cat=tenis">Tênis</a>
+          <a href="catalog.html?cat=relogios">Relógios</a>
+        </div>
+        <div class="footer-col">
+          <h5>Ajuda</h5>
+          <a href="#">Trocas e Devoluções</a>
+          <a href="#">Frete e Entrega</a>
+          <a href="#">Tabela de Medidas</a>
+          <a href="#" data-link-whatsapp>Fale Conosco</a>
+        </div>
+        <div class="footer-col">
+          <h5>Institucional</h5>
+          <a href="#">Sobre Nós</a>
+          <a href="#">Política de Privacidade</a>
+          <a href="#">Termos de Uso</a>
+          <a href="admin/login.html">Painel Admin</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 UNIQUE STORE. Todos os direitos reservados.</span>
+        <span>Pagamentos: Pix · Cartão · Mercado Pago</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- WhatsApp flutuante -->
+  <a class="wa-float" data-link-whatsapp aria-label="WhatsApp" target="_blank">
+    <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.95.51 3.78 1.41 5.36L2 22l4.85-1.27a9.9 9.9 0 0 0 5.19 1.48h.01c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.16c-.25.7-1.45 1.34-2 1.42-.51.07-1.16.1-1.87-.12-.43-.14-.98-.32-1.7-.63-2.98-1.29-4.92-4.29-5.07-4.49-.15-.2-1.21-1.61-1.21-3.07s.77-2.18 1.04-2.48c.27-.3.59-.37.79-.37l.57.01c.18.01.43-.07.67.51.25.6.85 2.06.92 2.21.07.15.12.32.02.52-.1.2-.15.32-.3.49-.15.18-.31.39-.45.52-.15.15-.3.31-.13.6.18.3.79 1.3 1.69 2.11 1.17 1.04 2.15 1.36 2.45 1.51.3.15.47.13.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.72.81 2.01.96.3.15.5.22.57.35.07.13.07.73-.18 1.43z"/></svg>
+  </a>
+
+  <!-- Scripts -->
+  <script src="js/supabase-config.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    // ----- Lógica da Home -----
+    const ICONS = {
+      camisetas:'M5 6 9 4l3 2 3-2 4 2-1.5 4H6.5z',
+    };
+    function cardHTML(p){
+      const img = (p.images&&p.images[0])||'';
+      const alt = (p.images&&p.images[1])||img;
+      const promo = p.compare_price && p.compare_price>p.price;
+      return `<a class="product-card reveal" href="product.html?p=${p.slug}">
+        <div class="thumb">
+          ${promo?'<span class="badge">Oferta</span>':''}
+          ${img?`<img class="main" src="${img}" alt="${p.name}" loading="lazy">`:'<div class="skeleton" style="position:absolute;inset:0"></div>'}
+          ${alt&&alt!==img?`<img class="alt" src="${alt}" alt="${p.name}" loading="lazy">`:''}
+          <div class="quick"><span class="btn btn-light btn-block">Ver produto</span></div>
+        </div>
+        <div class="cat-tag">${p.categories?p.categories.name:''}</div>
+        <div class="name">${p.name}</div>
+        <div class="price">
+          ${promo?`<span class="old">${UStore.money(p.compare_price)}</span>`:''}
+          <span class="now">${UStore.money(p.price)}</span>
+        </div>
+      </a>`;
+    }
+
+    (async function(){
+      // Hero dinâmico
+      const hero = await UStore.getSetting('hero');
+      if(hero){
+        const t=document.querySelector('.hero h1'); const s=document.querySelector('[data-hero-sub]'); const c=document.querySelector('[data-hero-cta]');
+        if(hero.subtitle&&s) s.textContent=hero.subtitle;
+        if(hero.cta_text&&c){ c.textContent=hero.cta_text; c.href=hero.cta_link||'catalog.html'; }
+        if(hero.image){ const h=document.getElementById('hero'); h.style.setProperty('--x',''); h.setAttribute('data-has-img','');
+          h.querySelector('::before'); h.style.background=`linear-gradient(90deg,rgba(0,0,0,.7),rgba(0,0,0,.2)),url(${hero.image}) center/cover`; }
+      }
+
+      // Categorias
+      const cats = await UStore.getCategories();
+      const cg = document.querySelector('[data-categories]');
+      if(cg){
+        cg.innerHTML = (cats.length?cats:[
+          {name:'Camisetas',slug:'camisetas'},{name:'Calças',slug:'calcas'},
+          {name:'Tênis',slug:'tenis'},{name:'Relógios',slug:'relogios'}
+        ]).slice(0,4).map(c=>`
+          <a class="cat-card reveal" href="catalog.html?cat=${c.slug}">
+            <div class="label"><h3>${c.name}</h3><span class="arrow">→</span></div>
+          </a>`).join('');
+      }
+
+      // Destaques
+      const grid = document.querySelector('[data-featured]');
+      const featured = await UStore.getProducts({featured:true, limit:4});
+      if(grid){
+        if(featured.length) grid.innerHTML = featured.map(cardHTML).join('');
+        else if(!UStore.ready) grid.innerHTML = emptyMsg('Conecte o Supabase para exibir produtos.');
+        else grid.innerHTML = emptyMsg('Nenhum produto em destaque ainda. Adicione no painel admin.');
+      }
+
+      // Reativa reveals dos elementos recém inseridos
+      const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.1});
+      document.querySelectorAll('.reveal:not(.in)').forEach(el=>io.observe(el));
+    })();
+
+    function emptyMsg(t){
+      return `<div style="grid-column:1/-1;text-align:center;color:var(--grey-600);padding:3rem 0">${t}</div>`;
+    }
+  </script>
+</body>
+</html>
