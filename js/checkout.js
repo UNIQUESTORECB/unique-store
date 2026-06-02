@@ -141,8 +141,17 @@ Endereço: ${order.address.street}, ${order.address.number} - ${order.address.ci
 
   function showSuccess(order, orderId, method) {
     const body = document.body;
-    const next = method === 'pix'
-      ? 'Em instantes você receberá o QR Code Pix por e-mail. <em>(Integração Mercado Pago/Pix: ver README)</em>'
+   const next = method === 'pix'
+  ? `
+  <strong>Pagamento via PIX</strong><br><br>
+  Chave PIX:<br>
+  <strong>15997467695</strong><br><br>
+
+  Recebedor:<br>
+  <strong>gabriela_rodolfo_da_mata_monteiro</strong><br><br>
+
+  Após realizar o pagamento envie o comprovante pelo WhatsApp para agilizar a confirmação do pedido.
+  `
       : method === 'mercadopago'
       ? 'Você será redirecionado ao Mercado Pago para concluir o pagamento. <em>(Configure suas credenciais — ver README)</em>'
       : 'Recebemos seu pedido. Em breve entraremos em contato para o pagamento. <em>(Integração de cartão: ver README)</em>';
