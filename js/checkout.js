@@ -163,7 +163,9 @@ Endereço: ${order.address.street}, ${order.address.number} - ${order.address.ci
           <span class="eyebrow">Pedido Confirmado</span>
           <h1 style="font-family:var(--font-display);font-size:2.8rem;margin:.8rem 0">Obrigado, ${order.customer_name.split(' ')[0]}!</h1>
           <p class="muted" style="margin-bottom:.6rem">Seu pedido <strong>#${orderId}</strong> foi registrado.</p>
-          <p class="muted" style="margin-bottom:2rem">${next}</p>
+          <<div class="muted" style="margin-bottom:2rem">
+  ${next}
+</div>
           <div style="background:#fff;padding:1.4rem;text-align:left;margin-bottom:2rem;border:1px solid var(--grey-200)">
             <div style="display:flex;justify-content:space-between;padding:.3rem 0"><span class="muted">Total</span><strong>${U.money(order.total)}</strong></div>
             <div style="display:flex;justify-content:space-between;padding:.3rem 0"><span class="muted">Pagamento</span><span>${method.toUpperCase()}</span></div>
