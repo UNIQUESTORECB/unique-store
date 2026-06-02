@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Painel UNIQUE STORE</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/admin.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="login-wrap">
+    <form class="login-card" data-login>
+      <div class="brand">UNIQUE<span>.</span></div>
+      <div class="sub">Painel Administrativo</div>
+      <div class="login-err" data-err></div>
+      <div class="field">
+        <label>E-mail</label>
+        <input type="email" name="email" required autocomplete="username" />
+      </div>
+      <div class="field">
+        <label>Senha</label>
+        <input type="password" name="password" required autocomplete="current-password" />
+      </div>
+      <button class="btn btn-block" type="submit" style="margin-top:1rem" data-submit>Entrar</button>
+      <p style="font-size:.72rem;color:var(--grey-400);margin-top:1.4rem">
+        Acesso restrito. Crie o usuário admin no Supabase (Authentication → Users).
+      </p>
+    </form>
+  </div>
+
+  <script src="../js/supabase-config.js"></script>
+  <script src="../js/auth.js"></script>
+</body>
+</html>
