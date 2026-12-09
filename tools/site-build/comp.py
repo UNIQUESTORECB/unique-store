@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Componentes compartilhados do site Dicanimal (portados do guia de identidade Base 01)."""
-import json, math, os, re
+import hashlib, json, math, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 D = json.load(open(os.path.join(HERE, 'icons.json'), encoding='utf-8'))
@@ -21,22 +21,22 @@ CRE, MAR = '#F3EBDD', '#FBF7F0'
 
 def ic(k, cls='', style=''):
     st = f' style="{style}"' if style else ''
-    return f'<svg class="ic {cls}" viewBox="0 0 48 48" aria-hidden="true"{st}>{ICONS[k][1]}</svg>'
+    return f'<svg class="ic {cls}" viewBox="0 0 48 48" width="24" height="24" aria-hidden="true"{st}>{ICONS[k][1]}</svg>'
 
 
 def paw(cls='paw'):
-    return f'<svg class="{cls}" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><use href="#paw"/></svg>'
+    return f'<svg class="{cls}" viewBox="0 0 48 48" width="20" height="20" fill="currentColor" aria-hidden="true"><use href="#paw"/></svg>'
 
 
 def sym_use(cls='sym', style=''):
     st = f' style="{style}"' if style else ''
-    return f'<svg class="{cls}" viewBox="0 0 1790 1790" aria-hidden="true"{st}><use href="#ds"/></svg>'
+    return f'<svg class="{cls}" viewBox="0 0 1790 1790" width="46" height="46" aria-hidden="true"{st}><use href="#ds"/></svg>'
 
 
 def sym_live(cls='sym'):
     """Símbolo inline com a orelha que balança (animação 'wag' do guia)."""
     inner = SYM_INNER.replace('<path style="fill:var(--de', '<path class="ear" style="fill:var(--de', 1)
-    return f'<svg class="{cls}" viewBox="0 0 1790 1790" aria-hidden="true">{inner}</svg>'
+    return f'<svg class="{cls}" viewBox="0 0 1790 1790" width="46" height="46" aria-hidden="true">{inner}</svg>'
 
 
 def wmark(pos='r', extra='drift'):
@@ -236,6 +236,11 @@ def footer(base=''):
 </footer>'''
 
 
+def _v(rel):
+    p = os.path.join(HERE, '..', '..', rel)
+    return hashlib.md5(open(p, 'rb').read()).hexdigest()[:8]
+
+
 def page(title, desc, active, body, base='', noindex=False, extra_head='', bare=False):
     robots = '<meta name="robots" content="noindex">' if noindex else ''
     return f'''<!DOCTYPE html>
@@ -254,13 +259,13 @@ def page(title, desc, active, body, base='', noindex=False, extra_head='', bare=
 <link rel="icon" href="{base}assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="{base}assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{base}assets/fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{base}assets/css/dicanimal.css">
+<link rel="stylesheet" href="{base}assets/css/dicanimal.css?v={_v('assets/css/dicanimal.css')}">
 {extra_head}
 </head>
 <body>
 {SPRITE}
 <a class="sr" href="#conteudo">Pular para o conteúdo</a>
 {body if bare else header(active, base) + chr(10) + '<main id="conteudo">' + body + '</main>' + chr(10) + footer(base)}
-<script src="{base}assets/js/main.js" defer></script>
+<script src="{base}assets/js/main.js?v={_v('assets/js/main.js')}" defer></script>
 </body>
 </html>'''
