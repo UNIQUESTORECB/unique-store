@@ -1,10 +1,5 @@
-# robots.txt — UNIQUE STORE
-# Permite a indexação de toda a loja, mas bloqueia o painel administrativo.
-
 User-agent: *
 Allow: /
 Disallow: /admin/
-Disallow: /database/
 
-# Troque pelo domínio real após hospedar:
-Sitemap: https://www.uniquestore.com.br/sitemap.xml
+Sitemap: https://dicanimal.netlify.app/sitemap.xml

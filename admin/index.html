@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel — Dicanimal</title>
+<meta name="description" content="Painel administrativo da Dicanimal: parceiros, comercial, planos e conteúdo.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0F3F66">
+<link rel="icon" href="../assets/brand/sprite.svg#ds" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/dicanimal.css">
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-side">
+    <a class="logo" href="../index.html" aria-label="Dicanimal">
+      <svg class="sym sym-light" aria-hidden="true"><use href="../assets/brand/sprite.svg#ds"></use></svg>
+      <span class="lw">Dicanimal<small>Painel</small></span>
+    </a>
+    <nav class="admin-nav">
+      <a href="index.html" aria-current="page"><svg class="pw" style="width:20px;height:20px" aria-hidden="true"><use href="../assets/brand/sprite.svg#paw"></use></svg> Visão geral</a>
+      <a href="#"><svg class="pw" style="width:20px;height:20px" aria-hidden="true"><use href="../assets/brand/sprite.svg#paw"></use></svg> Guia / Mapa</a>
+      <a href="#"><svg class="pw" style="width:20px;height:20px" aria-hidden="true"><use href="../assets/brand/sprite.svg#paw"></use></svg> CRM comercial</a>
+      <a href="#"><svg class="pw" style="width:20px;height:20px" aria-hidden="true"><use href="../assets/brand/sprite.svg#paw"></use></svg> Planos &amp; assinaturas</a>
+      <a href="#"><svg class="pw" style="width:20px;height:20px" aria-hidden="true"><use href="../assets/brand/sprite.svg#paw"></use></svg> Usuários</a>
+      <a href="#"><svg class="pw" style="width:20px;height:20px" aria-hidden="true"><use href="../assets/brand/sprite.svg#paw"></use></svg> Biblioteca de mídia</a>
+      <a href="#"><svg class="pw" style="width:20px;height:20px" aria-hidden="true"><use href="../assets/brand/sprite.svg#paw"></use></svg> Configurações</a>
+    </nav>
+    <p style="position:absolute;bottom:1rem;left:1rem;right:1rem;font-size:.78rem;color:rgba(255,255,255,.5)">Shell do painel · a mecânica entra na construção.</p>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-top">
+      <div>
+        <p class="eyebrow" style="margin:0">Painel</p>
+        <h1>Bom dia 👋 Vamos operar por exceção</h1>
+      </div>
+      <a href="../index.html" class="btn btn-light btn-sm" style="margin-left:auto">Ver o site</a>
+    </div>
+
+    <p class="muted" style="margin-top:-.8rem;margin-bottom:1.6rem">A tela inicial mostra o que precisa de ação hoje. Tudo zerado porque ainda não há dados — eles entram quando a construção começar.</p>
+
+    <div class="kpi-grid">
+      <div class="kpi"><div class="n empty">0</div><div class="l">Leads novos</div></div>
+      <div class="kpi"><div class="n empty">0</div><div class="l">Perfis a revisar</div></div>
+      <div class="kpi"><div class="n empty">0</div><div class="l">Renovações próximas</div></div>
+      <div class="kpi"><div class="n empty">0</div><div class="l">Denúncias abertas</div></div>
+    </div>
+
+    <div class="panel">
+      <h2>Precisa de você hoje</h2>
+      <div class="empty-state">
+        <svg class="sym" aria-hidden="true"><use href="../assets/brand/sprite.svg#ds"></use></svg>
+        <p>Nenhuma pendência. Quando houver leads, perfis a aprovar ou renovações, eles aparecem aqui.</p>
+      </div>
+    </div>
+
+    <div class="grid cols-2">
+      <div class="panel">
+        <h2>Parceiros recentes</h2>
+        <div class="empty-state"><p>Sem parceiros cadastrados. O cadastro, a revisão e a publicação ficam no módulo Guia / Mapa.</p></div>
+      </div>
+      <div class="panel">
+        <h2>Funil comercial</h2>
+        <div class="empty-state"><p>Sem leads no funil. Cada envio do formulário "Anuncie" cria um lead aqui.</p></div>
+      </div>
+    </div>
+
+    <div class="panel" style="background:var(--cre);border-color:transparent">
+      <p style="margin:0" class="muted"><strong>Este é o shell do painel.</strong> A estrutura e a navegação já existem; a mecânica (cadastro, estados de publicação, permissões, auditoria) é construída na próxima etapa, conforme o blueprint da Onda 1.</p>
+    </div>
+  </main>
+</div>
+</body>
+</html>
