@@ -141,7 +141,7 @@ def build():
   {wmark('r', 'drift')}
   <div class="wrap">
     {sec_head('05', 'Vitrine do Guia', 'Assim os parceiros <em>aparecem</em> para o tutor.', 'Perfis completos, com selo, categoria, localização e contato direto. Os cartões abaixo são exemplos do layout; os parceiros reais entram pelo painel.')}
-    <div class="grid g3">
+    <div class="grid g3" data-vitrine>
       {partner('beagle.webp', 'Clínica Vida Animal', 'Veterinária', 'saude', PET, 'Centro · Araraquara/SP', True, 0)}
       {partner('dalmata.webp', 'Amigo Fiel Pet Shop', 'Pet shop', 'sacola', DAM, 'Vila Xavier · Araraquara/SP', False, 1)}
       {partner('jack.webp', 'Espaço Banho e Tosa', 'Banho e tosa', 'focinho', CAR, 'Fonte · Araraquara/SP', False, 2)}

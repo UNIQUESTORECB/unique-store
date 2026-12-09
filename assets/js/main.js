@@ -109,6 +109,7 @@
   /* Guia: abas de categoria + busca local nos exemplos */
   var grid=$('[data-guide]');
   function filterGuide(q,cat){
+    if(window.DICA_FILTER)return window.DICA_FILTER(q,cat);
     if(!grid)return;
     q=(q||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
     var n=0;
@@ -158,6 +159,7 @@
       $$('[name]',f).forEach(function(el){if(el.type==='checkbox')return;if(el.value)lines.push((el.getAttribute('data-label')||el.name)+': '+el.value)});
       window.open(waLink(lines.join('\n')),'_blank','noopener');
       var ok=$('[data-ok]',f);if(ok){ok.hidden=false}
+      if(window.DICA_SAVE){var d={};$$('[name]',f).forEach(function(el){d[el.name]=el.type==='checkbox'?el.checked:el.value.trim()});window.DICA_SAVE(f,d)}
     });
   });
 

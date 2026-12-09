@@ -241,7 +241,17 @@ def _v(rel):
     return hashlib.md5(open(p, 'rb').read()).hexdigest()[:8]
 
 
-def page(title, desc, active, body, base='', noindex=False, extra_head='', bare=False):
+def _data_scripts(base, leaflet):
+    seal = S('parceiro', cls='seal seal-mini', label=False)
+    lf = f'<script src="{base}assets/vendor/leaflet/leaflet.js" defer></script>\n' if leaflet else ''
+    return (f'<template id="tpl-seal">{seal}</template>\n'
+            f'<script src="{base}assets/js/config.js?v={_v("assets/js/config.js")}" defer></script>\n'
+            f'<script src="{base}assets/vendor/supabase.js" defer></script>\n{lf}'
+            f'<script src="{base}assets/js/icons.js?v={_v("assets/js/icons.js")}" defer></script>\n'
+            f'<script src="{base}assets/js/dados.js?v={_v("assets/js/dados.js")}" defer></script>\n')
+
+
+def page(title, desc, active, body, base='', noindex=False, extra_head='', bare=False, data=True, leaflet=False, scripts=''):
     robots = '<meta name="robots" content="noindex">' if noindex else ''
     return f'''<!DOCTYPE html>
 <html lang="pt-BR">
@@ -259,6 +269,7 @@ def page(title, desc, active, body, base='', noindex=False, extra_head='', bare=
 <link rel="icon" href="{base}assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="{base}assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{base}assets/fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
+{f'<link rel="stylesheet" href="{base}assets/vendor/leaflet/leaflet.css">' if leaflet else ''}
 <link rel="stylesheet" href="{base}assets/css/dicanimal.css?v={_v('assets/css/dicanimal.css')}">
 {extra_head}
 </head>
@@ -267,5 +278,6 @@ def page(title, desc, active, body, base='', noindex=False, extra_head='', bare=
 <a class="sr" href="#conteudo">Pular para o conteúdo</a>
 {body if bare else header(active, base) + chr(10) + '<main id="conteudo">' + body + '</main>' + chr(10) + footer(base)}
 <script src="{base}assets/js/main.js?v={_v('assets/js/main.js')}" defer></script>
+{_data_scripts(base, leaflet) if data else ''}{scripts}
 </body>
 </html>'''

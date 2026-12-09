@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Páginas internas do site Dicanimal (design system v2)."""
 from comp import *
+from comp import _v
 from p_home import partner
 
 PIN = 'M23 0C10.3 0 0 10.1 0 22.6 0 39.5 23 58 23 58s23-18.5 23-35.4C46 10.1 35.7 0 23 0z'
@@ -106,7 +107,7 @@ def guia():
       <div class="empty">{S('adote', cls='seal seal-hop', label=False)}<h3>Nenhum perfil com esse filtro… ainda.</h3><p>O Guia cresce junto com a rede de parceiros. Conhece alguém que deveria estar aqui?</p>
       <div style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center"><a class="btn btn-pet btn-sm" href="anuncie.html">Indicar uma empresa</a><button class="btn btn-ghost btn-sm" type="button" onclick="filterGuide('','todas')">Ver todos</button></div></div>
     </div>
-    <p class="note rv" style="margin-top:1.8rem">{paw()} Cartões de exemplo. Os parceiros reais entram pelo painel, passam pela revisão da equipe e aparecem aqui automaticamente. Categorias e cidades iniciais a confirmar.</p>
+    <p class="note rv" data-guide-note style="margin-top:1.8rem">{paw()} Cartões de exemplo. Os parceiros reais entram pelo painel, passam pela revisão da equipe e aparecem aqui automaticamente. Categorias e cidades iniciais a confirmar.</p>
   </div>
   {curve(MAR, 'b')}
 </section>
@@ -142,22 +143,22 @@ def parceiro():
     hours = [('Segunda a sexta', '08h às 18h'), ('Sábado', '08h às 12h'), ('Domingo e feriados', 'fechado')]
     hrs = ''.join(f'<div{" class=today" if i == 0 else ""}><span>{d}</span><b>{h}</b></div>' for i, (d, h) in enumerate(hours))
     others = ''.join(partner(img, n, c, i, col, f'Bairro a confirmar · {a}', ad, k, key=None) for k, (img, n, c, i, col, a, ad, key) in enumerate(EX[1:4]))
-    body = f'''
+    body = f'''<div data-perfil>
 <div class="cover">
-  <img src="assets/img/beagle.webp" alt="" fetchpriority="high">
+  <img src="assets/img/beagle.webp" alt="" fetchpriority="high" data-pf="cover">
   {trail(6, 60, 70, 6, -8, 'color:rgba(251,247,240,.6);z-index:2')}
-  <div class="wrap cover-in">{crumbs([('Guia Animal', 'guia.html'), ('Veterinária', 'guia.html?q=Veterinária'), ('Perfil de exemplo', None)])}</div>
+  <div class="wrap cover-in"><nav class="crumbs rv" aria-label="Você está em"><a href="index.html">Início</a>{paw()}<a href="guia.html">Guia Animal</a>{paw()}<span data-pf="crumb-cat"><a href="guia.html?q=Veterinária">Veterinária</a></span>{paw()}<span data-pf="crumb-name"><span>Perfil de exemplo</span></span></nav></div>
 </div>
 <section class="pf-head">
   <div class="wrap">
     <div class="pf-card rv">
-      <div class="mono" style="--c:{PET}">{ic('saude')}{S('parceiro', cls='seal seal-mini', label=False)}</div>
+      <div class="mono" style="--c:{PET}" data-pf="mono">{ic('saude')}{S('parceiro', cls='seal seal-mini', label=False)}</div>
       <div>
-        <div class="pf-tags"><span class="chip chip-dam"><span class="dot"></span>Patrocinado</span><span class="chip chip-ver">{ic('coracao')} Revisado pela equipe</span><span class="chip">perfil de exemplo</span></div>
-        <h1 class="pf-name">Clínica Vida Animal</h1>
-        <p class="pf-meta">Veterinária · Clínica geral e dermatologia <span>·</span> {ic('pin')} Araraquara/SP</p>
+        <div class="pf-tags" data-pf="tags"><span class="chip chip-dam"><span class="dot"></span>Patrocinado</span><span class="chip chip-ver">{ic('coracao')} Revisado pela equipe</span><span class="chip ex-only">perfil de exemplo</span></div>
+        <h1 class="pf-name" data-pf="name">Clínica Vida Animal</h1>
+        <p class="pf-meta" data-pf="meta">Veterinária · Clínica geral e dermatologia <span>·</span> {ic('pin')} Araraquara/SP</p>
       </div>
-      <div class="pf-act"><a class="btn btn-ver" data-wa="Olá! Encontrei vocês no Guia da Dicanimal.">{WA} Falar no WhatsApp</a><a class="btn btn-ghost" href="mapa.html">{ic('pin')} Como chegar</a></div>
+      <div class="pf-act"><a class="btn btn-ver" data-pf-wa data-wa="Olá! Encontrei vocês no Guia da Dicanimal.">{WA} Falar no WhatsApp</a><a class="btn btn-ghost" href="mapa.html" data-pf-rota>{ic('pin')} Como chegar</a></div>
     </div>
   </div>
 </section>
@@ -168,16 +169,16 @@ def parceiro():
     <div class="pf-main">
       <article class="card rv">
         <p class="eyebrow">Sobre</p>
-        <h2 class="h3">Cuidado de perto, <em>com carinho.</em></h2>
-        <p>Este é um <b>perfil ilustrativo</b>. Aqui o parceiro apresenta seus serviços, diferenciais e forma de atendimento. O conteúdo real é preenchido pela equipe no painel e revisado antes de publicar.</p>
-        <div class="svcs">{chips}</div>
+        <h2 class="h3" data-pf="about-title">Cuidado de perto, <em>com carinho.</em></h2>
+        <div class="pf-about"><p data-pf="about">Este é um <b>perfil ilustrativo</b>. Aqui o parceiro apresenta seus serviços, diferenciais e forma de atendimento. O conteúdo real é preenchido pela equipe no painel e revisado antes de publicar.</p></div>
+        <div class="svcs" data-pf="svcs">{chips}</div>
       </article>
-      <article class="card rv">
-        <div class="box-h"><div><p class="eyebrow">Galeria</p><h2 class="h3">Por dentro do espaço</h2></div><span class="chip">imagens de exemplo</span></div>
-        <div class="gal"><img src="assets/img/flatlay.webp" alt="" loading="lazy"><img src="assets/img/filhote.webp" alt="" loading="lazy"><img src="assets/img/jack.webp" alt="" loading="lazy"></div>
-        <p class="note" style="margin-top:1rem">{paw()} A mídia real é enviada pelo parceiro com autorização de uso registrada.</p>
+      <article class="card rv" data-pf="gal-card">
+        <div class="box-h"><div><p class="eyebrow">Galeria</p><h2 class="h3">Por dentro do espaço</h2></div><span class="chip" data-pf="gal-chip">imagens de exemplo</span></div>
+        <div class="gal" data-pf="gal"><img src="assets/img/flatlay.webp" alt="" loading="lazy"><img src="assets/img/filhote.webp" alt="" loading="lazy"><img src="assets/img/jack.webp" alt="" loading="lazy"></div>
+        <p class="note" data-pf="gal-note" style="margin-top:1rem">{paw()} A mídia real é enviada pelo parceiro com autorização de uso registrada.</p>
       </article>
-      <article class="card trust rv" style="--c:{VER}">
+      <article class="card trust rv" style="--c:{VER}" data-pf="trust">
         {S('parceiro', cls='seal trust-s seal-spin', label=False)}
         <div><p class="eyebrow" style="color:var(--ver2)">Selo de parceiro</p><h2 class="h3">O que o selo garante</h2>
         <ul class="ticks"><li><span class="ck">{CHECK}</span>Dados conferidos pela equipe Dicanimal</li><li><span class="ck">{CHECK}</span>Contato e endereço verificados</li><li><span class="ck">{CHECK}</span>Patrocínio sempre identificado</li></ul></div>
@@ -187,37 +188,38 @@ def parceiro():
     <aside class="pf-side">
       <div class="card side-card rv">
         <p class="eyebrow">Contato</p>
-        <div class="info">
+        <div class="info" data-pf="info">
           <div class="it"><span class="tile" style="--c:{VER}">{ic('celular')}</span><div><b>WhatsApp</b><span>número do parceiro</span></div></div>
           <div class="it"><span class="tile" style="--c:{PET}">{ic('pin')}</span><div><b>Endereço</b><span>a preencher no painel · Araraquara/SP</span></div></div>
           <div class="it"><span class="tile" style="--c:{DAM}">{ic('social')}</span><div><b>Instagram</b><span>@perfil do parceiro</span></div></div>
         </div>
-        <div class="mini-map">{city_svg(small=True)}<div class="pin" style="left:52%;top:58%"><span class="pulse"></span>{pin_svg(PET, 'saude')}</div></div>
+        <div class="mini-map" data-pf="minimap">{city_svg(small=True)}<div class="pin" style="left:52%;top:58%"><span class="pulse"></span>{pin_svg(PET, 'saude')}</div></div>
       </div>
-      <div class="card side-card rv" style="--d:1">
+      <div class="card side-card rv" style="--d:1" data-pf="hours-card">
         <p class="eyebrow">Horários</p>
-        <div class="hours">{hrs}</div>
-        <p class="note" style="margin-top:.8rem">{paw()} Horários de exemplo.</p>
+        <div class="hours" data-pf="hours">{hrs}</div>
+        <p class="note" data-pf="hours-note" style="margin-top:.8rem">{paw()} Horários de exemplo.</p>
       </div>
     </aside>
   </div>
 </section>
 
-<section class="sec bg-carl has-cb">
+<section class="sec bg-carl has-cb" data-pf="others-sec">
   {curve(MAR, 'c', 't')}
   <div class="wrap">
     {sec_head('', 'Mais perto de você', 'Outros parceiros <em>da região.</em>')}
-    <div class="grid g3">{others}</div>
+    <div class="grid g3" data-pf="others">{others}</div>
   </div>
   {curve(MAR, 'b')}
 </section>
 
 {cta_box()}
-<div class="sticky-cta"><a class="btn btn-ver btn-sm" data-wa="Olá! Encontrei vocês no Guia da Dicanimal.">{WA} WhatsApp</a><a class="btn btn-pet btn-sm" href="mapa.html">{ic('pin', '', '--acc:#F7B8D4')} Como chegar</a></div>
+<div class="sticky-cta"><a class="btn btn-ver btn-sm" data-pf-wa data-wa="Olá! Encontrei vocês no Guia da Dicanimal.">{WA} WhatsApp</a><a class="btn btn-pet btn-sm" href="mapa.html" data-pf-rota>{ic('pin', '', '--acc:#F7B8D4')} Como chegar</a></div>
+</div>
 '''
     return page('Clínica Vida Animal (perfil de exemplo) · Guia Animal Dicanimal',
                 'Perfil de exemplo do Guia Animal da Dicanimal: serviços, horários, galeria e contato direto pelo WhatsApp.',
-                'guia', body, noindex=True)
+                'guia', body, noindex=True, leaflet=True)
 
 
 # ------------------------------------------------------------------ MAPA
@@ -306,7 +308,7 @@ def mapa():
 '''
     return page('Mapa de especialistas · Dicanimal — quem atende na sua região',
                 'Veja no mapa veterinários, pet shops, banho e tosa e outros serviços pet perto de você. Mesma base do Guia Animal da Dicanimal.',
-                'mapa', body)
+                'mapa', body, leaflet=True)
 
 
 # ------------------------------------------------------------------ ANUNCIE
@@ -390,7 +392,7 @@ def anuncie():
     </div>
     <div class="panel framed rv rv-s">
       {S('parceiro', cls='seal form-seal seal-spin', label=False)}
-      <form class="form" data-wa-form="Olá! Quero anunciar no Guia da Dicanimal.">
+      <form class="form" data-db="leads" data-wa-form="Olá! Quero anunciar no Guia da Dicanimal.">
         <div class="row"><div class="fl"><label for="fe">Nome da empresa</label><input id="fe" name="empresa" data-label="Empresa" required></div>
         <div class="fl"><label for="fn">Seu nome</label><input id="fn" name="nome" data-label="Nome" required></div></div>
         <div class="row"><div class="fl"><label for="fc">Categoria</label><select id="fc" name="categoria" data-label="Categoria"><option>Veterinária</option><option>Pet shop</option><option>Banho e tosa</option><option>Adestramento</option><option>Hospedagem</option><option>Passeio e day care</option><option>Outro</option></select></div>
@@ -398,7 +400,7 @@ def anuncie():
         <div class="row"><div class="fl"><label for="fw">WhatsApp</label><input id="fw" name="whatsapp" data-label="WhatsApp" inputmode="tel" required></div>
         <div class="fl"><label for="fp">Plano de interesse</label><select id="fp" name="plano" data-label="Plano"><option>Ainda não sei</option><option>Presença</option><option>Destaque</option><option>Premium</option></select></div></div>
         <div class="fl"><label for="fm">Conte um pouco sobre a empresa</label><textarea id="fm" name="msg" data-label="Sobre" rows="3"></textarea></div>
-        <label class="check"><input type="checkbox" required> Autorizo o contato da Dicanimal sobre o anúncio e o uso dos meus dados para esse fim (LGPD).</label>
+        <label class="check"><input type="checkbox" name="consentimento" required> Autorizo o contato da Dicanimal sobre o anúncio e o uso dos meus dados para esse fim (LGPD).</label>
         <button class="btn btn-dam btn-block" type="submit">{WA} Enviar e abrir o WhatsApp</button>
         <p class="ok-msg" data-ok hidden>{CHECK} Pronto! Continue a conversa no WhatsApp que acabou de abrir.</p>
       </form>
@@ -519,10 +521,10 @@ def entrar():
       <div class="tabs" role="tablist"><a class="on" href="#" aria-current="true">{ic('pata')} Sou tutor</a><a href="anuncie.html">{ic('coleira')} Sou empresa</a><a href="admin/">{ic('pin')} Equipe</a></div>
       <h2 class="h3" style="margin:1.4rem 0 .4rem">Avise-me quando abrir</h2>
       <p style="color:var(--mut);margin:0 0 1.2rem">Sem senha por enquanto. Só o seu contato.</p>
-      <form class="form" data-wa-form="Olá! Quero ser avisado quando o login da Dicanimal abrir.">
+      <form class="form" data-db="avisos" data-area="login" data-wa-form="Olá! Quero ser avisado quando o login da Dicanimal abrir.">
         <div class="fl"><label for="en">Seu nome</label><input id="en" name="nome" data-label="Nome" required></div>
         <div class="fl"><label for="ee">E-mail ou WhatsApp</label><input id="ee" name="contato" data-label="Contato" required></div>
-        <label class="check"><input type="checkbox" required> Autorizo a Dicanimal a me avisar sobre a abertura das contas (LGPD).</label>
+        <label class="check"><input type="checkbox" name="consentimento" required> Autorizo a Dicanimal a me avisar sobre a abertura das contas (LGPD).</label>
         <button class="btn btn-dam btn-block" type="submit">Quero ser avisado {ARROW}</button>
         <p class="ok-msg" data-ok hidden>{CHECK} Recebido! Continue no WhatsApp que acabou de abrir.</p>
       </form>
@@ -609,9 +611,10 @@ def soon_page(key):
       <h2 data-split>Avisamos você <em>quando abrir.</em></h2>
       <p class="lead">Deixe seu contato e a equipe Dicanimal avisa assim que a {d['title']} estiver no ar.</p>
     </div>
-    <form class="notify rv rv-s" data-wa-form="Olá! Quero ser avisado quando a {d['title']} abrir.">
+    <form class="notify rv rv-s" data-db="avisos" data-area="{key}" data-wa-form="Olá! Quero ser avisado quando a {d['title']} abrir.">
       <label class="sr" for="nt">Seu e-mail ou WhatsApp</label><input id="nt" name="contato" data-label="Contato" placeholder="Seu e-mail ou WhatsApp" required>
       <button class="btn btn-dam" type="submit">Quero ser avisado {ARROW}</button>
+      <label class="check nt-check"><input type="checkbox" name="consentimento" required> Autorizo a Dicanimal a me avisar sobre a abertura (LGPD).</label>
       <p class="ok-msg" data-ok hidden>{CHECK} Recebido!</p>
     </form>
   </div>
@@ -640,7 +643,7 @@ def em_breve():
   </div>
 </section>
 '''
-    return page('Em breve · Dicanimal', 'Estamos preparando esta área do universo Dicanimal.', '', body, noindex=True)
+    return page('Em breve · Dicanimal', 'Estamos preparando esta área do universo Dicanimal.', '', body, noindex=True, data=False)
 
 
 def notfound():
@@ -656,19 +659,20 @@ def notfound():
   </div>
 </section>
 '''
-    return page('Página não encontrada · Dicanimal', 'Página não encontrada.', '', body, base='/', noindex=True)
+    return page('Página não encontrada · Dicanimal', 'Página não encontrada.', '', body, base='/', noindex=True, data=False)
 
 
 # ------------------------------------------------------------------ PAINEL (shell)
 def admin():
     base = '../'
-    nav = [('Visão geral', 'casa', True, ''), ('Guia e Mapa', 'pin', False, '0'), ('CRM comercial', 'celular', False, '0'), ('Planos e assinaturas', 'coleira', False, ''),
-           ('Biblioteca de mídia', 'revista', False, ''), ('Usuários e papéis', 'social', False, ''), ('Configurações', 'estrela', False, '')]
-    navh = '<small>Operação</small>' + ''.join(f'<a href="#"{" class=on" if on else ""}>{ic(i)} {l}{f"<span class=n>{n}</span>" if n else ""}</a>' for l, i, on, n in nav[:3])
-    navh += '<small>Gestão</small>' + ''.join(f'<a href="#">{ic(i)} {l}</a>' for l, i, on, n in nav[3:])
+    nav = [('#inicio', 'Visão geral', 'casa', ''), ('#parceiros', 'Parceiros', 'pin', ''), ('#leads', 'Leads (CRM)', 'celular', ''),
+           ('#categorias', 'Categorias', 'estrela', ''), ('#planos', 'Planos', 'coleira', ''), ('#avisos', 'Lista de espera', 'desperta', ''),
+           ('#equipe', 'Equipe', 'social', ''), ('#auditoria', 'Auditoria', 'revista', 'admin')]
+    navh = '<small>Operação</small>' + ''.join(f'<a href="{h}"{" class=on" if k == 0 else ""}>{ic(i)} {l}</a>' for k, (h, l, i, o) in enumerate(nav[:3]))
+    navh += '<small>Gestão</small>' + ''.join(f'<a href="{h}"{f" data-only={o}" if o else ""}>{ic(i)} {l}</a>' for h, l, i, o in nav[3:])
     spark = '<svg class="spark" viewBox="0 0 80 34" aria-hidden="true"><path d="M0 28 H80" stroke="#DDF0FC" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M0 28 H80" stroke="var(--c)" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 7" fill="none" opacity=".6"/></svg>'
     kpis = ''.join(f'<div class="kpi rv" style="--c:{c};--d:{k}"><span class="tile" style="--c:{c}">{ic(i)}</span>{spark}<b>0</b><span>{l}</span></div>'
-                   for k, (l, i, c) in enumerate([('Leads novos', 'celular', DAM), ('Perfis a revisar', 'revista', CAR), ('Renovações próximas', 'coleira', VER), ('Denúncias abertas', 'desperta', PET)]))
+                   for k, (l, i, c) in enumerate([('Leads novos', 'celular', DAM), ('Perfis a revisar', 'revista', CAR), ('Perfis no ar', 'pin', VER), ('Renovações em 30 dias', 'coleira', PET)]))
     states = ''.join(f'<div><b>0</b>{s}</div>' for s in ['Rascunho', 'Pendente', 'Aprovado', 'Publicado'])
     funnel = ''.join(f'<div><b>0</b>{s}</div>' for s in ['Novo lead', 'Em conversa', 'Proposta', 'Fechado'])
     body = f'''<div class="adm">
@@ -676,9 +680,11 @@ def admin():
     {wmark('', '')}
     <a class="brand brand-light" href="{base}index.html">{sym_use('sym sym-light')}<span class="word"><b>DICANIMAL</b><small>Painel da equipe</small></span></a>
     <nav class="adm-nav" aria-label="Painel">{navh}</nav>
-    <div class="adm-foot"><span class="chip chip-glass">{paw()} shell · Onda 1</span></div>
+    <div class="adm-foot"><div class="me" data-me></div><button type="button" class="btn btn-glass btn-sm" data-sair>Sair</button></div>
   </aside>
   <main class="adm-main" id="conteudo">
+  <div class="adm-offline" data-offline hidden>{ic('desperta')}<div><b>Banco de dados ainda não conectado.</b><span>Esta é uma prévia do painel. Assim que o Supabase for ligado, o login e o cadastro real aparecem aqui.</span></div></div>
+  <div data-view>
     <div class="adm-top"><h1>Visão geral</h1><span class="chip chip-dam"><span class="dot"></span>sem dados ainda</span><a class="btn btn-ghost btn-sm" href="{base}index.html" style="margin-left:auto">Ver o site {ARROW}</a></div>
     <section class="adm-hero bg-pet on-dark rv">
       {wmark('r', 'drift')}{lights(('car', '70%', '-40%', '360px'))}
@@ -697,9 +703,44 @@ def admin():
       <div class="box rv" style="--d:3"><div class="box-h"><h2>Parceiros recentes</h2><a class="btn btn-pet btn-sm" href="#">+ Novo parceiro</a></div>
         <div class="empty">{S('parceiro', cls='seal', label=False)}<b style="color:var(--pet)">Sem parceiros cadastrados.</b><span>Cadastro, revisão e publicação ficam em Guia e Mapa.</span></div></div>
     </div>
+  </div>
   </main>
+</div>
+<div class="auth-screen bg-pet on-dark" data-login hidden>
+  {rings()}{wmark('l', 'drift')}{lights(('car', '60%', '-10%', '520px'))}
+  <div class="auth-card panel">
+    <a class="brand" href="{base}index.html">{sym_live()}<span class="word"><b>DICANIMAL</b><small>Painel da equipe</small></span></a>
+    <form class="form" novalidate>
+      <div data-mode="entrar">
+        <h1 class="h3" style="margin:1.4rem 0 .3rem">Entrar no painel</h1>
+        <p class="note" style="margin:0 0 1rem">Acesso só para a equipe Dicanimal.</p>
+        <div class="fl"><label for="le">E-mail</label><input class="in" id="le" name="email" type="email" autocomplete="username"></div>
+        <div class="fl" style="margin-top:.8rem"><label for="ls">Senha</label><input class="in" id="ls" name="senha" type="password" autocomplete="current-password" minlength="8"></div>
+        <button class="btn btn-dam btn-block" type="submit" data-act="entrar" style="margin-top:1.1rem">Entrar {ARROW}</button>
+        <div class="auth-links"><button type="submit" class="lnk" data-act="criar">Criar minha conta</button><button type="submit" class="lnk" data-act="esqueci">Esqueci a senha</button></div>
+        <p class="note">Ao criar a conta, peça a um admin para liberar seu acesso.</p>
+      </div>
+      <div data-mode="espera" hidden>
+        <h1 class="h3" style="margin:1.4rem 0 .3rem">Conta criada</h1>
+        <p>A conta <b data-espera-email></b> ainda não tem acesso ao painel. Peça a um admin da Dicanimal para liberar em Equipe.</p>
+        <button type="button" class="btn btn-ghost btn-block" data-sair>Sair</button>
+      </div>
+      <div data-mode="nova" hidden>
+        <h1 class="h3" style="margin:1.4rem 0 .3rem">Nova senha</h1>
+        <div class="fl"><label for="ln">Nova senha (mín. 8)</label><input class="in" id="ln" name="nova" type="password" minlength="8" autocomplete="new-password"></div>
+        <button class="btn btn-dam btn-block" type="submit" style="margin-top:1rem">Salvar senha</button>
+      </div>
+      <p class="auth-msg" data-login-msg aria-live="polite"></p>
+    </form>
+  </div>
 </div>'''
-    html = page('Painel · Dicanimal', 'Painel da equipe Dicanimal.', '', body, base=base, noindex=True, bare=True)
+    sc = (f'<link rel="stylesheet" href="{base}assets/vendor/leaflet/leaflet.css">\n'
+          f'<script src="{base}assets/js/config.js?v={_v("assets/js/config.js")}" defer></script>\n'
+          f'<script src="{base}assets/vendor/supabase.js" defer></script>\n'
+          f'<script src="{base}assets/vendor/leaflet/leaflet.js" defer></script>\n'
+          f'<script src="{base}assets/js/icons.js?v={_v("assets/js/icons.js")}" defer></script>\n'
+          f'<script src="{base}assets/js/admin.js?v={_v("assets/js/admin.js")}" defer></script>\n')
+    html = page('Painel · Dicanimal', 'Painel da equipe Dicanimal.', '', body, base=base, noindex=True, bare=True, data=False, scripts=sc)
     html = html.replace('<body>', '<body class="adm-body">')
     return html
 

@@ -31,6 +31,15 @@ python3 tools/site-build/build.py
 
 Estilos em `assets/css/dicanimal.css` e interações em `assets/js/main.js` são editados direto.
 
+
+## Banco de dados e painel (Supabase)
+
+- Estrutura do banco em `supabase/migrations/` (modelo do Blueprint da Onda 1, com regras de segurança RLS: o público só lê perfis publicados; só admin/editor publicam; formulários públicos só gravam leads e lista de espera).
+- Conexão em `assets/js/config.js` (URL do projeto + chave pública). Vazio = site mostra os exemplos e o painel fica em modo prévia.
+- Site público: `assets/js/dados.js` (Guia, Mapa com OpenStreetMap, perfil `parceiro.html?p=slug`, formulários).
+- Painel: `admin/` + `assets/js/admin.js` (login, parceiros com fluxo rascunho → revisão → publicado/agendado, fotos com autorização de uso, leads, categorias, planos, equipe, lista de espera, auditoria).
+- Primeiro acesso: crie a conta no painel e peça para tornar o seu usuário admin (uma linha em `public.equipe`). Depois disso, novos acessos são liberados pelo próprio painel em Equipe.
+
 ## Pendências (dependem da equipe / Paula)
 
 - Número de **WhatsApp oficial** — hoje é um placeholder em `assets/js/main.js` (`DICANIMAL.whatsapp`).
