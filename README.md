@@ -47,6 +47,10 @@ Estilos em `assets/css/dicanimal.css` e interações em `assets/js/main.js` são
 - Textos de **Minha História** e institucionais da Home.
 - Domínio final (ajustar URLs em `sitemap.xml` e `robots.txt`).
 
+## Publicação
+
+O site é publicado no Netlify (projeto plataforma-dicanimal). Com o repositório ligado, cada push na branch main publica sozinho.
+
 ## Rodar localmente
 
 Site estático. Sirva a pasta:
