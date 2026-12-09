@@ -6,34 +6,30 @@ Esqueleto navegável do ecossistema digital da **Dicanimal**, marca pet com mais
 
 ## Onda 1 — o que já existe
 
-Esqueleto navegável fiel ao design system (azul e rosa, Fraunces/Jost/Caveat, símbolo "D que vira cachorro"), com todas as áreas futuras em estado **"em breve"** bem acabado.
+Site navegável com o **Design System v2**, construído a partir do guia de identidade Base 01: paleta azul e rosa com o azul claro em destaque, nome na direção A ("DICANIMAL" em caixa-alta espaçada), símbolo "D que vira cachorro" com a orelha que balança, selos oficiais, divisões em curva, faixas em movimento, trilhas de patinha, marca d'água, títulos que surgem palavra a palavra e escrita em movimento. Tudo que ainda não existe aparece como **"em breve"** acabado, e todo dado ilustrativo é rotulado como **exemplo**.
 
 | Página | Arquivo | Estado |
 | --- | --- | --- |
-| Home | `index.html` | esqueleto |
-| Guia Animal | `guia.html` | esqueleto (exemplos ilustrativos) |
-| Perfil do parceiro | `parceiro.html` | esqueleto (exemplo) |
-| Mapa de Especialistas | `mapa.html` | esqueleto (prévia do mapa) |
-| Anuncie (planos + form) | `anuncie.html` | esqueleto (preços a confirmar) |
-| Minha História | `minha-historia.html` | esqueleto (textos a preencher) |
-| Entrar | `entrar.html` | shell |
-| Em breve | `em-breve.html?area=Nome` | template |
-| Painel | `admin/index.html` | shell (estados vazios) |
+| Home | `index.html` | pronta (textos institucionais a validar) |
+| Guia Animal | `guia.html` | busca e abas funcionando sobre perfis de exemplo |
+| Perfil do parceiro | `parceiro.html` | modelo completo (exemplo) |
+| Mapa de especialistas | `mapa.html` | mapa ilustrativo + lista ligada aos pinos |
+| Anuncie | `anuncie.html` | planos (preços a confirmar) + formulário → WhatsApp |
+| Minha História | `minha-historia.html` | linha do tempo (textos e datas a preencher com a Paula) |
+| Entrar | `entrar.html` | lista de espera do login |
+| Revista, Adote, Store, Kids | `revista.html`, `adote.html`, `store.html`, `kids.html` | "em breve" com aviso de abertura |
+| Em breve genérico | `em-breve.html?area=Nome` | modelo |
+| Painel | `admin/index.html` | shell com estados vazios |
 
-## Estrutura
+## Como editar
+
+As páginas são **geradas** por Python a partir de `tools/site-build/` (componentes em `comp.py`, Home em `p_home.py`, demais páginas em `p_pages.py`). Edite lá e rode, na raiz:
 
 ```
-/
-├── index.html, guia.html, ...   → páginas públicas
-├── admin/index.html             → shell do painel
-├── assets/
-│   ├── css/dicanimal.css         → design system (tokens + componentes)
-│   ├── js/main.js                → nav, reveal, links de WhatsApp, busca
-│   ├── fonts/                    → Fraunces, Jost, Caveat (.woff2 oficiais)
-│   ├── img/                      → fotos da marca
-│   └── brand/sprite.svg          → símbolo "D" + patinha (<use>)
-├── robots.txt, sitemap.xml, 404.html, netlify.toml
+python3 tools/site-build/build.py
 ```
+
+Estilos em `assets/css/dicanimal.css` e interações em `assets/js/main.js` são editados direto.
 
 ## Pendências (dependem da equipe / Paula)
 
@@ -44,7 +40,7 @@ Esqueleto navegável fiel ao design system (azul e rosa, Fraunces/Jost/Caveat, s
 
 ## Rodar localmente
 
-Site estático. Sirva a pasta (o `<use>` do SVG externo pede HTTP, não `file://`):
+Site estático. Sirva a pasta:
 
 ```
 python3 -m http.server 8080

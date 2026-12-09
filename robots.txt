@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 
-Sitemap: https://dicanimal.netlify.app/sitemap.xml
+Sitemap: https://plataforma-dicanimal.netlify.app/sitemap.xml
