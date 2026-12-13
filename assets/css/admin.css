@@ -969,3 +969,7 @@ select.in{-webkit-appearance:none;appearance:none;background-image:url("data:ima
 .auth-msg{min-height:1.2em;margin:.9rem 0 0;font-size:.9rem;color:var(--dam2)}
 @media (max-width:1080px){.ed{grid-template-columns:1fr}.ed-side{position:static}}
 @media (max-width:700px){.filters,.ed .row{grid-template-columns:1fr}.kanban{grid-template-columns:repeat(5,82vw)}.hora{grid-template-columns:1fr 1fr auto}}
+
+/* v3: o cartão de login é branco dentro da tela escura; textos voltam ao azul legível */
+.auth-card h1,.auth-card h2,.auth-card h3{color:var(--ink,#123A5E)}
+.auth-card .note,.auth-card p{color:var(--mut,#4B6276)}

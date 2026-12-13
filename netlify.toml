@@ -1,4 +1,4 @@
-# Dicanimal — site estático (esqueleto navegável)
+# Dicanimal — site estático (v3)
 [build]
   publish = "."
 
@@ -26,6 +26,36 @@
   for = "/*.html"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
+
+[[redirects]]
+  from = "/revista.html"
+  to = "/universo.html#revista"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/store.html"
+  to = "/universo.html#store"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/kids.html"
+  to = "/universo.html#kids"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/entrar.html"
+  to = "/universo.html#conta"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/em-breve.html"
+  to = "/universo.html"
+  status = 301
+  force = true
 
 [[redirects]]
   from = "/*"

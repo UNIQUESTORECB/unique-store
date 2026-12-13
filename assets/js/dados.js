@@ -35,14 +35,14 @@
     var seal=p.selo_verificado?SEAL():'';
     var ph=p.capa?'<img src="'+esc(midia(p.capa))+'" alt="'+esc(p.nome)+'" loading="lazy">'
       :'<div class="ph-brand" style="--c:'+c+'"><span class="tile" style="--c:'+c+'">'+ic(p.categoria_icone||'pata')+'</span></div>';
-    var wa=p.whatsapp?'<a class="btn btn-ver btn-sm" href="'+esc(waHref(p.whatsapp))+'" target="_blank" rel="noopener" data-ev="clique_whatsapp" data-pid="'+p.id+'">'+WA+' WhatsApp</a>':'<a class="btn btn-ver btn-sm" href="'+esc(perfilHref(p.slug))+'">'+WA+' Contato</a>';
-    return '<article class="partner rv in" style="--c:'+c+';--d:'+(i%3)+'" data-cat="'+esc(p.categoria_slug||'')+'">'+
+    var wa=p.whatsapp?'<a class="btn btn-ver btn-s" href="'+esc(waHref(p.whatsapp))+'" target="_blank" rel="noopener" data-ev="clique_whatsapp" data-pid="'+p.id+'">'+WA+'<span>WhatsApp</span></a>':'<a class="btn btn-ver btn-s" href="'+esc(perfilHref(p.slug))+'">'+WA+'<span>Contato</span></a>';
+    return '<article class="partner" style="--c:'+c+';--d:'+(i%3)+'" data-cat="'+esc(p.categoria_slug||'')+'">'+
       '<a class="ph" href="'+esc(perfilHref(p.slug))+'" aria-label="Ver perfil de '+esc(p.nome)+'">'+ph+flag+seal+'</a>'+
       '<div class="bd"><span class="cat-l">'+ic(p.categoria_icone||'pata')+' '+esc(p.categoria||'Guia Animal')+'</span>'+
       '<h3><a href="'+esc(perfilHref(p.slug))+'">'+esc(p.nome)+'</a></h3>'+
       (local(p)?'<p class="meta">'+ic('pin')+' '+esc(local(p))+'</p>':'')+
       (p.resumo?'<p class="resumo">'+esc(p.resumo)+'</p>':'')+
-      '<div class="pft">'+wa+'<a class="btn btn-ghost btn-sm" href="'+esc(perfilHref(p.slug))+'">Perfil</a></div></div><span class="bar"></span></article>';
+      '<div class="pft">'+wa+'<a class="btn btn-ghost btn-s" href="'+esc(perfilHref(p.slug))+'"><span>Perfil</span></a></div></div><span class="bar"></span></article>';
   }
   document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-ev]');if(a)evento(a.getAttribute('data-pid'),a.getAttribute('data-ev'))});
 
@@ -65,19 +65,20 @@
     var grid=$('[data-guide]');if(!grid)return;
     Promise.all([publicos(),categorias(),especialidades()]).then(function(res){
       var rows=res[0],cats=res[1],esps=res[2];
-      var chip=$('.result-info .chip');
-      if(!rows.length){if(chip)chip.innerHTML=paw()+' exemplos · os primeiros parceiros estão chegando';return}
-      var promo=$('.promo',grid);
-      var note=$('[data-guide-note]');if(note)note.innerHTML=paw()+' Perfis revisados e publicados pela equipe Dicanimal. Patrocinados são sempre identificados.';
-      if(chip)chip.innerHTML=paw()+' publicados pela equipe';
+      if(!rows.length)return;
+      var first=$('[data-guide-first]');if(first)first.hidden=true;
+      var info=$('[data-results]');if(info)info.hidden=false;
       var st={q:'',cat:'todas',esp:'',cidade:'',ordem:'relevancia'};
       var qs=new URLSearchParams(location.search);
       st.q=qs.get('q')||'';var onde=qs.get('onde')||'';
+      if(qs.get('cat')&&cats.some(function(c){return c.slug===qs.get('cat')}))st.cat=qs.get('cat');
       // abas reais
       var tabs=$('[data-tabs]');
       if(tabs){
-        tabs.innerHTML='<button type="button" data-k="todas" aria-selected="true">'+ic('pata')+' Todas</button>'+cats.map(function(c){return '<button type="button" data-k="'+esc(c.slug)+'" aria-selected="false">'+ic(c.icone)+' '+esc(c.nome)+'</button>'}).join('');
+        var nt=tabs.cloneNode(false);tabs.parentNode.replaceChild(nt,tabs);tabs=nt;
+        tabs.innerHTML='<button type="button" data-k="todas" aria-selected="'+(st.cat==='todas')+'">'+ic('pata')+'Todas</button>'+cats.map(function(c){return '<button type="button" data-k="'+esc(c.slug)+'" aria-selected="'+(st.cat===c.slug)+'">'+ic(c.icone)+esc(c.nome)+'</button>'}).join('');
         $$('button',tabs).forEach(function(b){b.addEventListener('click',function(){$$('button',tabs).forEach(function(x){x.setAttribute('aria-selected',x===b)});st.cat=b.getAttribute('data-k');st.esp='';fillEsp();render()})});
+        var rs=$('[data-reset]');if(rs)rs.addEventListener('click',function(){st.cat='todas';st.esp='';st.cidade='';st.q='';$$('button',tabs).forEach(function(x){x.setAttribute('aria-selected',x.getAttribute('data-k')==='todas')});$$('select',sel).forEach(function(s){s.selectedIndex=0});var qi=$('[data-local] [name=q]');if(qi)qi.value='';fillEsp();render()});
       }
       var cidades=Array.from(new Set(rows.map(function(r){return r.cidade}).filter(Boolean))).sort();
       var sel=$('.selects');
@@ -111,9 +112,8 @@
         });
         var html=out.map(function(o,i){return card(o.r,i)});
         grid.innerHTML=html.join('');
-        if(promo&&out.length){var ref=grid.children[Math.min(2,grid.children.length)];grid.insertBefore(promo,ref||null)}
         var n=$('[data-count]');if(n)n.textContent=out.length;
-        var em=$('[data-empty]');if(em)em.style.display=out.length?'none':'';
+        var em=$('[data-empty]');if(em)em.hidden=!!out.length;
       }
       var qi=$('[data-local] [name=q]');if(qi&&st.q)qi.value=st.q;
       render();
@@ -126,8 +126,9 @@
     publicos().then(function(rows){
       if(!rows.length)return;
       var top=rows.slice().sort(function(a,b){return (b.destaque_ordem-a.destaque_ordem)||String(b.publicado_em).localeCompare(String(a.publicado_em))}).slice(0,3);
-      v.innerHTML=top.map(card).join('');
-      var w=v.closest('.wrap'),n=$('[data-vitrine-note]')||(w&&w.querySelector('.sec-head .lead'));if(n)n.textContent='Alguns dos parceiros já publicados no Guia, com selo, categoria, localização e contato direto.';
+      v.innerHTML=top.map(card).join('');v.hidden=false;
+      var em=$('[data-vitrine-empty]');if(em)em.hidden=true;
+      var n=$('[data-vitrine-note]');if(n)n.textContent='Alguns dos parceiros já publicados no Guia, com selo, categoria, localização e contato direto.';
     }).catch(function(){});
   }
 
@@ -137,7 +138,8 @@
     Promise.all([publicos(),categorias()]).then(function(res){
       var rows=res[0].filter(function(r){return r.lat!=null&&r.lng!=null}),cats=res[1];
       var head=$('.ml-head');
-      if(!rows.length){if(head)head.innerHTML='<b>Prévia</b><span>pontos de exemplo · primeiros parceiros em breve</span>';return}
+      if(!rows.length)return;
+      window.DICA_MAP_LIVE=true;
       var canvas=$('.map-canvas',wrap);
       $$('.city,.pin,.map-badge',canvas).forEach(function(n){n.remove()});
       var note=$('.map-note',canvas);if(note)note.remove();
@@ -147,8 +149,8 @@
       var list=$('.map-list',wrap),st={cat:'todas'},markers={},me=null;
       function icon(r){return L.divIcon({className:'lpin',html:'<div class="pin" style="position:relative;left:0;top:0;transform:none"><span class="pulse"></span>'+pinSvg(r.categoria_cor||'#15568C',r.categoria_icone||'pata')+'</div>',iconSize:[46,58],iconAnchor:[23,58],popupAnchor:[0,-54]})}
       function popup(r){return '<div class="lpop"><b>'+esc(r.nome)+'</b><span>'+esc(r.categoria||'')+(local(r)?' · '+esc(local(r)):'')+'</span><div>'+
-        (r.whatsapp?'<a class="btn btn-ver btn-sm" target="_blank" rel="noopener" data-ev="clique_whatsapp" data-pid="'+r.id+'" href="'+esc(waHref(r.whatsapp))+'">'+WA+' WhatsApp</a>':'')+
-        '<a class="btn btn-ghost btn-sm" href="'+esc(perfilHref(r.slug))+'">Perfil</a></div></div>'}
+        (r.whatsapp?'<a class="btn btn-ver btn-s" target="_blank" rel="noopener" data-ev="clique_whatsapp" data-pid="'+r.id+'" href="'+esc(waHref(r.whatsapp))+'">'+WA+' WhatsApp</a>':'')+
+        '<a class="btn btn-ghost btn-s" href="'+esc(perfilHref(r.slug))+'">Perfil</a></div></div>'}
       function dist(r){if(!me)return null;var R=6371,dLa=(r.lat-me[0])*Math.PI/180,dLo=(r.lng-me[1])*Math.PI/180,a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(me[0]*Math.PI/180)*Math.cos(r.lat*Math.PI/180)*Math.sin(dLo/2)*Math.sin(dLo/2);return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))}
       function render(fit){
         Object.keys(markers).forEach(function(k){map.removeLayer(markers[k])});markers={};
@@ -166,10 +168,11 @@
       }
       var tabs=$('.map-head .tabs:not(.map-tabs)');
       if(tabs){
+        var nt=tabs.cloneNode(false);tabs.parentNode.replaceChild(nt,tabs);tabs=nt;
         tabs.innerHTML='<button type="button" class="on" data-k="todas">'+ic('pata')+' Todas</button>'+cats.map(function(c){return '<button type="button" data-k="'+esc(c.slug)+'">'+ic(c.icone)+' '+esc(c.nome)+'</button>'}).join('');
         $$('button',tabs).forEach(function(b){b.addEventListener('click',function(){$$('button',tabs).forEach(function(x){x.classList.toggle('on',x===b)});st.cat=b.getAttribute('data-k');render(true)})});
       }
-      var ui=$$('.map-ui button',canvas);
+      var ui=$$('.map-ui button',canvas).map(function(b){var n=b.cloneNode(true);b.parentNode.replaceChild(n,b);return n});
       if(ui[0])ui[0].addEventListener('click',function(){map.zoomIn()});
       if(ui[1])ui[1].addEventListener('click',function(){map.zoomOut()});
       if(ui[2])ui[2].addEventListener('click',function(){
@@ -189,7 +192,7 @@
     db.from('guia_publico').select('*').eq('slug',slug).maybeSingle().then(function(r){
       var p=r.data;
       if(r.error||!p){
-        root.innerHTML='<section class="sec bg-carl soon-generic"><div class="wrap center"><div class="sg-seal">'+SEAL()+'</div><h1 style="font-size:clamp(2rem,5vw,3.2rem)">Perfil <em>não encontrado.</em></h1><p class="lead" style="margin-inline:auto">Ele pode ter saído do ar ou o endereço mudou.</p><a class="btn btn-pet" href="'+ROOT+'guia.html">Voltar ao Guia</a></div></section>';
+        root.innerHTML='<section class="sec band-carl nf"><div class="wrap sh-c"><h1>Perfil <em>não encontrado.</em></h1><p class="lead">Ele pode ter saído do ar ou o endereço mudou.</p><div class="acts acts-c"><a class="btn btn-pet" href="'+ROOT+'guia.html"><span>Voltar ao Guia</span></a></div></div></section>';
         return;
       }
       document.title=p.nome+' · Guia Animal Dicanimal';
@@ -198,7 +201,9 @@
       var set=function(k,h){var e=$('[data-pf='+k+']',root);if(e)e.innerHTML=h;return e};
       var hide=function(k){var e=$('[data-pf='+k+']',root);if(e)e.style.display='none'};
       var cov=$('[data-pf=cover]',root);
-      if(cov){if(p.capa)cov.src=midia(p.capa);else{var d=document.createElement('div');d.className='cover-brand';d.style.setProperty('--c',c);cov.replaceWith(d)}}
+      var dfr=$('.pf-cov .dfr',root);
+      if(cov){if(p.capa){cov.src=midia(p.capa);cov.alt=p.nome;cov.hidden=false;if(dfr)dfr.remove()}else{var dv=document.createElement('div');dv.className='cover-brand';dv.style.setProperty('--c',c);dv.innerHTML=ic(p.categoria_icone||'pata');cov.replaceWith(dv);if(dfr)dfr.remove()}}
+      $$('[data-demo]').forEach(function(a){a.removeAttribute('data-demo')});
       set('crumb-cat','<a href="'+ROOT+'guia.html?q='+encodeURIComponent(p.categoria||'')+'">'+esc(p.categoria||'Guia')+'</a>');
       set('crumb-name','<span>'+esc(p.nome)+'</span>');
       set('tags',(p.patrocinado?'<span class="chip chip-dam"><span class="dot"></span>Patrocinado</span>':'')+(p.selo_verificado?'<span class="chip chip-ver">'+ic('coracao')+' Revisado pela equipe</span>':'')+'<span class="chip">'+ic(p.categoria_icone||'pata')+' '+esc(p.categoria||'')+'</span>');
@@ -211,7 +216,7 @@
       if(p.servicos&&p.servicos.length)set('svcs',p.servicos.map(function(s){return '<span class="svc">'+ic('pata')+' '+esc(s)+'</span>'}).join(''));else hide('svcs');
       if(!p.selo_verificado)hide('trust');
       var waBtns=$$('[data-pf-wa]');
-      waBtns.forEach(function(a){if(p.whatsapp){a.href=waHref(p.whatsapp);a.setAttribute('data-ev','clique_whatsapp');a.setAttribute('data-pid',p.id);a.removeAttribute('data-wa')}else a.style.display='none'});
+      waBtns.forEach(function(a){if(p.whatsapp){a.href=waHref(p.whatsapp);a.target='_blank';a.rel='noopener';a.setAttribute('data-ev','clique_whatsapp');a.setAttribute('data-pid',p.id)}else a.style.display='none'});
       var end=[p.logradouro&&(p.logradouro+(p.numero?', '+p.numero:'')),p.bairro,p.cidade&&(p.cidade+'/'+(p.uf||''))].filter(Boolean).join(' · ');
       var rota=(p.lat!=null)?'https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lng:(end?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(end):'');
       $$('[data-pf-rota]').forEach(function(a){if(rota){a.href=rota;a.target='_blank';a.rel='noopener';a.setAttribute('data-ev','clique_rota');a.setAttribute('data-pid',p.id)}else a.style.display='none'});
@@ -238,8 +243,8 @@
       publicos().then(function(rows){
         var o=rows.filter(function(r){return r.id!==p.id&&r.categoria_slug===p.categoria_slug}).slice(0,3);
         if(o.length<3)o=o.concat(rows.filter(function(r){return r.id!==p.id&&o.indexOf(r)<0}).slice(0,3-o.length));
-        if(!o.length){hide('others-sec');return}
-        set('others',o.map(card).join(''));
+        if(!o.length)return;
+        set('others',o.map(card).join(''));var os=$('[data-pf=others-sec]',root);if(os)os.hidden=false;
       });
       $$('.ex-only',root).forEach(function(e){e.remove()});
       root.classList.add('is-live');
@@ -248,15 +253,12 @@
   }
 
   /* ================= FORMULÁRIOS ================= */
-  window.DICA_SAVE=function(f,d){
-    if(!db)return;
-    var tipo=f.getAttribute('data-db'),q;
-    if(tipo==='leads'){
-      q=db.from('leads').insert({empresa:d.empresa,nome:d.nome,categoria:d.categoria||null,cidade:d.cidade||null,whatsapp:d.whatsapp,plano_interesse:d.plano||null,mensagem:d.msg||null,consentimento:!!d.consentimento,origem:'anuncie'});
-    }else if(tipo==='avisos'){
-      q=db.from('avisos').insert({area:f.getAttribute('data-area')||'geral',nome:d.nome||null,contato:d.contato,consentimento:!!d.consentimento});
-    }else return;
-    q.then(function(r){if(r.error){console.warn('[Dicanimal] não salvou:',r.error.message);var ok=$('[data-ok]',f);if(ok)ok.insertAdjacentHTML('afterend','<p class="note">Não conseguimos registrar agora, mas a conversa no WhatsApp segue normalmente.</p>')}});
+  window.DICA_SAVE=function(type,d){
+    if(!db)return Promise.reject(new Error('banco indisponível'));
+    var q;
+    if(type==='lead')q=db.from('leads').insert({empresa:d.empresa,nome:d.nome,categoria:d.categoria||null,cidade:d.cidade||null,whatsapp:d.whatsapp,plano_interesse:d.plano||null,mensagem:d.msg||null,consentimento:true,origem:'anuncie'});
+    else q=db.from('avisos').insert({area:d.area||'geral',nome:d.nome||null,contato:d.contato,consentimento:true});
+    return q.then(function(r){if(r.error)throw new Error(r.error.message);return true});
   };
 
   if(!live)return;
