@@ -507,7 +507,7 @@ body.menu-open .mnav li{opacity:1;transform:none;transition-delay:calc(.12s + va
 .adm-top{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.6rem}
 .adm-top h1{font-size:clamp(1.7rem,3vw,2.3rem);margin:0}
 .adm-hero{position:relative;border-radius:28px;overflow:hidden;isolation:isolate;padding:1.8rem 2rem;margin-bottom:1.4rem;display:grid;grid-template-columns:1fr auto;gap:1.5rem;align-items:center;box-shadow:var(--sh-3)}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-bottom:1.4rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem;margin-bottom:1.4rem}
 .kpi{position:relative;background:#fff;border-radius:22px;padding:1.2rem 1.25rem;border:1px solid var(--line);box-shadow:var(--sh-1);overflow:hidden}
 .kpi .tile{width:46px;height:46px;border-radius:14px;padding:9px;margin:0 0 .9rem}
 .kpi b{display:block;font:500 2.1rem/1 var(--serif);color:var(--pet)}
@@ -973,3 +973,8 @@ select.in{-webkit-appearance:none;appearance:none;background-image:url("data:ima
 /* v3: o cartão de login é branco dentro da tela escura; textos voltam ao azul legível */
 .auth-card h1,.auth-card h2,.auth-card h3{color:var(--ink,#123A5E)}
 .auth-card .note,.auth-card p{color:var(--mut,#4B6276)}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.5rem;margin:.6rem 0}
+.kv div{background:var(--carl,#EAF6FD);border-radius:12px;padding:.55rem .75rem;display:grid;gap:.15rem}
+.kv span{font-size:.78rem;color:var(--mut,#4B6276);text-transform:capitalize}.kv b{font-size:.95rem;color:var(--ink,#123A5E)}
+.acts-col{display:grid;gap:.5rem}
+.mini[style*="--c"]{background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c)}

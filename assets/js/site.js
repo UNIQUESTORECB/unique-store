@@ -164,7 +164,20 @@
       });
       if(bad){bad.focus();toast(bad.type==='checkbox'?'Marque a autorização para continuarmos.':'Preencha os campos destacados.');return}
       var type=f.getAttribute('data-form'),data={consentimento:true};
+      var files=[];
       if(type==='lead'){['empresa','nome','categoria','cidade','whatsapp','plano','msg'].forEach(function(n){data[n]=val(f,n)})}
+      else if(type==='envio'){
+        var COLS=['titulo','texto','especie','porte','sexo','idade','cidade','uf','bairro','data_ref','nome','contato','ref_id'];
+        data.tipo=f.getAttribute('data-tipo');data.dados={};data.contato_publico=false;
+        $$('input,select,textarea',f).forEach(function(el){
+          var n=el.name;if(!n||n==='consentimento'||n==='fotos')return;
+          if(n==='tipo'){if(el.checked)data.tipo=el.value;return}
+          if(n==='contato_publico'){data.contato_publico=el.checked;return}
+          var v=el.type==='checkbox'?el.checked:String(el.value||'').trim();
+          if(COLS.indexOf(n)>-1){if(v!=='')data[n]=v}else if(v!==''&&v!==false)data.dados[n]=v;
+        });
+        var fi=$('input[name=fotos]',f);if(fi&&fi.files)files=Array.prototype.slice.call(fi.files,0,+(fi.getAttribute('data-max')||4));
+      }
       else{
         var area=f.getAttribute('data-area')||'geral',extra=[];
         if(val(f,'categoria'))extra.push(val(f,'categoria'));
@@ -175,7 +188,7 @@
       }
       var btn=$('button[type=submit]',f);if(btn){btn.disabled=true;btn.classList.add('is-busy')}
       var err=$('[data-err]',f);if(err)err.hidden=true;
-      var p=typeof window.DICA_SAVE==='function'?window.DICA_SAVE(type,data):Promise.reject(new Error('sem banco'));
+      var p=typeof window.DICA_SAVE==='function'?window.DICA_SAVE(type,data,files):Promise.reject(new Error('sem banco'));
       Promise.resolve(p).then(function(){
         f.classList.add('is-sent');var ok=$('[data-ok]',f);if(ok){ok.hidden=false;ok.setAttribute('tabindex','-1');ok.focus({preventScroll:true});ok.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}
         var wa=$('.wa-after',f);if(wa&&WA_OK){wa.href=waLink(wa.getAttribute('data-wa'));wa.target='_blank';wa.rel='noopener';wa.hidden=false}
@@ -184,6 +197,16 @@
       }).then(function(){if(btn){btn.disabled=false;btn.classList.remove('is-busy')}});
     });
     $$('input,select,textarea',f).forEach(function(el){el.addEventListener('input',function(){el.classList.remove('is-bad');var c=el.closest('.check');if(c)c.classList.remove('is-bad')})});
+  });
+
+  /* Prévia das fotos escolhidas */
+  $$('input[type=file][name=fotos]').forEach(function(inp){
+    inp.addEventListener('change',function(){
+      var max=+(inp.getAttribute('data-max')||4),box=inp.closest('.fl').querySelector('[data-prev]');
+      var fs=Array.prototype.slice.call(inp.files||[]);if(fs.length>max)toast('Vamos usar só as primeiras '+max+' fotos.');
+      var big=fs.filter(function(x){return x.size>15*1024*1024});if(big.length)toast('Alguma foto está muito grande. Prefira até 15 MB.');
+      if(box){box.innerHTML='';fs.slice(0,max).forEach(function(x){var u=URL.createObjectURL(x),im=new Image();im.src=u;im.alt='';im.onload=function(){URL.revokeObjectURL(u)};box.appendChild(im)})}
+    });
   });
 
   /* Ano no rodapé */

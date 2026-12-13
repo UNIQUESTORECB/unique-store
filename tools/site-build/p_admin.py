@@ -7,11 +7,12 @@ from comp import _v
 # ------------------------------------------------------------------ PAINEL (shell)
 def admin():
     base = '../'
-    nav = [('#inicio', 'Visão geral', 'casa', ''), ('#parceiros', 'Parceiros', 'pin', ''), ('#leads', 'Leads (CRM)', 'celular', ''),
+    nav = [('#inicio', 'Visão geral', 'casa', ''), ('#moderacao', 'Moderação', 'coracao', ''), ('#parceiros', 'Parceiros', 'pin', ''), ('#leads', 'Leads (CRM)', 'celular', ''),
+           ('#materias', 'Revista', 'revista', ''), ('#produtos', 'Store e Kids', 'sacola', ''),
            ('#categorias', 'Categorias', 'estrela', ''), ('#planos', 'Planos', 'coleira', ''), ('#avisos', 'Lista de espera', 'desperta', ''),
            ('#equipe', 'Equipe', 'social', ''), ('#auditoria', 'Auditoria', 'revista', 'admin')]
-    navh = '<small>Operação</small>' + ''.join(f'<a href="{h}"{" class=on" if k == 0 else ""}>{ic(i)} {l}</a>' for k, (h, l, i, o) in enumerate(nav[:3]))
-    navh += '<small>Gestão</small>' + ''.join(f'<a href="{h}"{f" data-only={o}" if o else ""}>{ic(i)} {l}</a>' for h, l, i, o in nav[3:])
+    navh = '<small>Operação</small>' + ''.join(f'<a href="{h}"{" class=on" if k == 0 else ""}>{ic(i)} {l}</a>' for k, (h, l, i, o) in enumerate(nav[:6]))
+    navh += '<small>Gestão</small>' + ''.join(f'<a href="{h}"{f" data-only={o}" if o else ""}>{ic(i)} {l}</a>' for h, l, i, o in nav[6:])
     spark = '<svg class="spark" viewBox="0 0 80 34" aria-hidden="true"><path d="M0 28 H80" stroke="#DDF0FC" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M0 28 H80" stroke="var(--c)" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 7" fill="none" opacity=".6"/></svg>'
     kpis = ''.join(f'<div class="kpi rv" style="--c:{c};--d:{k}"><span class="tile" style="--c:{c}">{ic(i)}</span>{spark}<b>0</b><span>{l}</span></div>'
                    for k, (l, i, c) in enumerate([('Leads novos', 'celular', DAM), ('Perfis a revisar', 'revista', CAR), ('Perfis no ar', 'pin', VER), ('Renovações em 30 dias', 'coleira', PET)]))

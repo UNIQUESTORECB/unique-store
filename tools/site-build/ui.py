@@ -96,11 +96,14 @@ def ok_box(title, txt):
 
 # ---------------------------------------------------------------- navegação
 NAV = [
-    ('guia.html', 'Guia Animal', 'guia', 'Profissionais e serviços pet perto de você'),
-    ('anuncie.html', 'Anuncie', 'anuncie', 'Sua empresa no Guia'),
-    ('adote.html', 'Adote', 'adote', 'A causa no centro'),
-    ('minha-historia.html', 'Minha História', 'historia', 'De revista a universo pet'),
-    ('universo.html', 'O que vem aí', 'universo', 'Revista, Store e Kids'),
+    ('guia.html', 'Guia Animal', 'guia', 'Profissionais e serviços pet perto de você', True),
+    ('adote.html', 'Adote', 'adote', 'Animais esperando um lar, protetores e ONGs', True),
+    ('perdidos.html', 'Perdidos e achados', 'perdidos', 'Ajude um pet a voltar para casa', True),
+    ('revista.html', 'Revista', 'revista', 'Matérias, histórias e agenda pet', True),
+    ('store.html', 'Store', 'store', 'Produtos físicos e digitais', True),
+    ('kids.html', 'Kids', 'kids', 'Livros e atividades para crianças', False),
+    ('anuncie.html', 'Anuncie', 'anuncie', 'Sua empresa no Guia', True),
+    ('minha-historia.html', 'Minha História', 'historia', 'De revista a universo pet', False),
 ]
 
 
@@ -111,12 +114,12 @@ def brand(light=False, small=False):
 
 
 def header(active):
-    links = ''.join(f'<a href="{h}"{" aria-current=page" if k == active else ""}>{l}</a>' for h, l, k, d in NAV)
+    links = ''.join(f'<a href="{h}"{" aria-current=page" if k == active else ""}>{l}</a>' for h, l, k, d, top in NAV if top)
     items = ''
-    for i, (h, l, k, d) in enumerate(NAV):
+    for i, (h, l, k, d, top) in enumerate(NAV):
         cur = ' aria-current="page"' if k == active else ''
-        sub = '<span class="m-sub"><a href="mapa.html">ver no mapa</a></span>' if k == 'guia' else ''
-        live = '<span class="live"><i></i>no ar</span>' if k == 'guia' else ''
+        sub = {'guia': '<span class="m-sub"><a href="mapa.html">ver no mapa</a></span>', 'adote': '<span class="m-sub"><a href="protetores.html">protetores e ONGs</a></span>'}.get(k, '')
+        live = '<span class="live"><i></i>em breve</span>' if k in ('store', 'kids') else ''
         items += (f'<li style="--i:{i}"><a class="m-link" href="{h}"{cur}><span class="m-t">{l}{live}</span><span class="m-d">{d}</span></a>{sub}</li>')
     return f'''<header class="hd" id="topo">
   <div class="wrap hd-in">
@@ -140,8 +143,9 @@ def header(active):
 
 
 def footer(prev=MAR):
-    nav1 = ''.join(f'<a href="{h}">{l}</a>' for h, l in [('guia.html', 'Guia Animal'), ('mapa.html', 'Mapa'), ('anuncie.html', 'Anuncie')])
-    nav2 = ''.join(f'<a href="{h}">{l}</a>' for h, l in [('adote.html', 'Adote'), ('minha-historia.html', 'Minha História'), ('universo.html', 'O que vem aí')])
+    nav1 = ''.join(f'<a href="{h}">{l}</a>' for h, l in [('guia.html', 'Guia Animal'), ('mapa.html', 'Mapa'), ('anuncie.html', 'Anuncie'), ('guia.html#indicar', 'Indicar uma empresa')])
+    nav2 = ''.join(f'<a href="{h}">{l}</a>' for h, l in [('adote.html', 'Adote'), ('protetores.html', 'Protetores e ONGs'), ('perdidos.html', 'Perdidos e achados'), ('revista.html', 'Revista')])
+    nav3 = ''.join(f'<a href="{h}">{l}</a>' for h, l in [('store.html', 'Store'), ('kids.html', 'Kids'), ('minha-historia.html', 'Minha História'), ('universo.html', 'Universo Dicanimal')])
     return f'''<footer class="ft">
   <div class="ft-curve" style="--from:{prev}">{curve(DEEP, 'r')}</div>
   <div class="ft-body">
@@ -153,8 +157,9 @@ def footer(prev=MAR):
           <p class="ft-hand">não compre, adote!</p>
         </div>
         <nav class="ft-col" aria-label="Guia">{nav1}</nav>
-        <nav class="ft-col" aria-label="Universo">{nav2}</nav>
-        <div class="ft-col"><a href="privacidade.html">Privacidade</a><a data-wa="Olá! Vim pelo site da Dicanimal." hidden>{WA} WhatsApp</a><a href="anuncie.html#cadastro">Fale com a equipe</a></div>
+        <nav class="ft-col" aria-label="Comunidade">{nav2}</nav>
+        <nav class="ft-col" aria-label="Universo">{nav3}</nav>
+        <div class="ft-col"><a href="conta.html">Conta do tutor</a><a href="privacidade.html">Privacidade</a><a data-wa="Olá! Vim pelo site da Dicanimal." hidden>{WA} WhatsApp</a><a href="anuncie.html#cadastro">Fale com a equipe</a></div>
       </div>
       <div class="ft-bot"><span>© <span data-year>2026</span> Dicanimal · O Universo Pet</span><span>Desenvolvido por Unique Marketing</span></div>
     </div>

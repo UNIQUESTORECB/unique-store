@@ -253,15 +253,161 @@
   }
 
   /* ================= FORMULÁRIOS ================= */
-  window.DICA_SAVE=function(type,d){
+  window.DICA_SAVE=function(type,d,files){
     if(!db)return Promise.reject(new Error('banco indisponível'));
     var q;
     if(type==='lead')q=db.from('leads').insert({empresa:d.empresa,nome:d.nome,categoria:d.categoria||null,cidade:d.cidade||null,whatsapp:d.whatsapp,plano_interesse:d.plano||null,mensagem:d.msg||null,consentimento:true,origem:'anuncie'});
+    else if(type==='envio')return enviar(d,files||[]);
     else q=db.from('avisos').insert({area:d.area||'geral',nome:d.nome||null,contato:d.contato,consentimento:true});
     return q.then(function(r){if(r.error)throw new Error(r.error.message);return true});
   };
+  /* Fotos do público: reduzidas no aparelho (máx. 1600 px, JPEG) antes de subir para a pasta "pendente" */
+  function uid(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)}
+  function reduz(file){
+    return new Promise(function(res){
+      if(!/^image\//.test(file.type)){res(null);return}
+      var u=URL.createObjectURL(file),im=new Image();
+      im.onload=function(){var m=1600,w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,m/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+        c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){res(b&&b.size<=5242880?b:null)},'image/jpeg',.84)};
+      im.onerror=function(){URL.revokeObjectURL(u);res(file.size<=5242880?file:null)};im.src=u;
+    });
+  }
+  function enviar(d,files){
+    var ups=files.map(function(f){return reduz(f).then(function(b){if(!b)return null;var path='pendente/'+uid()+'.jpg';
+      return db.storage.from('envios').upload(path,b,{contentType:'image/jpeg',upsert:false}).then(function(r){if(r.error){console.warn('[Dicanimal] foto não subiu:',r.error.message);return null}return path})})});
+    return Promise.all(ups).then(function(paths){
+      var row={tipo:d.tipo,titulo:String(d.titulo||'').slice(0,140)||'Sem título',texto:d.texto||null,especie:d.especie||null,porte:d.porte||null,sexo:d.sexo||null,idade:d.idade||null,
+        cidade:d.cidade||null,uf:d.uf||null,bairro:d.bairro||null,data_ref:d.data_ref||null,fotos:paths.filter(Boolean),dados:d.dados||{},ref_id:d.ref_id||null,
+        nome:d.nome,contato:d.contato,contato_publico:!!d.contato_publico,consentimento:true};
+      return db.from('envios').insert(row).then(function(r){if(r.error)throw new Error(r.error.message);return true});
+    });
+  }
+  function foto(p){return C.supabaseUrl+'/storage/v1/object/public/envios/'+String(p).split('/').map(encodeURIComponent).join('/')}
+  var VAL={cao:'Cão',gato:'Gato',outro:'Outro',pequeno:'Porte pequeno',medio:'Porte médio',grande:'Porte grande',macho:'Macho',femea:'Fêmea',nao_sei:''};
+  function dia(s){return s?new Date(s+'T12:00').toLocaleDateString('pt-BR'):''}
+  function lugar(e){return [e.bairro,e.cidade&&(e.cidade+(e.uf?'/'+e.uf:''))].filter(Boolean).join(' · ')}
+  function ph(e,alt){return e.fotos&&e.fotos.length?'<img src="'+esc(foto(e.fotos[0]))+'" alt="'+esc(alt||e.titulo)+'" loading="lazy">':'<div class="ph-brand" style="--c:#50AEEB"><span class="tile">'+ic('pata')+'</span></div>'}
+  function ecard(e){
+    var href=ROOT+'animal.html?id='+e.id;
+    if(e.tipo==='adocao'||e.tipo==='perdido'||e.tipo==='achado'){
+      var fl=e.tipo==='perdido'?'<span class="flag lost">Perdido</span>':e.tipo==='achado'?'<span class="flag found">Encontrado</span>':'<span class="flag">'+paw()+' Para adoção</span>';
+      var tags=[VAL[e.especie],VAL[e.porte],VAL[e.sexo],e.idade].filter(Boolean).map(function(t){return '<span class="tg">'+esc(t)+'</span>'}).join('');
+      return '<a class="acard" href="'+href+'" style="--c:'+(e.tipo==='achado'?'#2E9E6B':e.tipo==='perdido'?'#E84393':'#C9307A')+'"><span class="ph">'+ph(e)+fl+'</span><span class="bd"><h3>'+esc(e.titulo)+'</h3>'+(tags?'<span class="tagrow">'+tags+'</span>':'')+
+        (lugar(e)?'<span class="meta">'+ic('pin')+' '+esc(lugar(e))+(e.data_ref?' · '+dia(e.data_ref):'')+'</span>':'')+'</span><span class="bar"></span></a>';
+    }
+    if(e.tipo==='protetor'){var D=e.dados||{},per={ong:'ONG ou associação',abrigo:'Abrigo ou lar temporário',protetor:'Protetor independente'}[D.perfil]||'Protetor';
+      var ig=D.instagram?String(D.instagram).replace(/^@/,''):'';
+      return '<article class="pcard"><span class="tile" style="--c:#2E9E6B">'+ic('casa')+'</span><span class="tg">'+esc(per)+'</span><h3>'+esc(e.titulo)+'</h3>'+(lugar(e)?'<span class="meta">'+ic('pin')+' '+esc(lugar(e))+'</span>':'')+
+        (e.texto?'<p>'+esc(e.texto.slice(0,220))+(e.texto.length>220?'…':'')+'</p>':'')+'<span class="tagrow">'+(D.aceita_voluntarios?'<span class="tg">Voluntários</span>':'')+(D.aceita_doacoes?'<span class="tg">Doações</span>':'')+(D.lar_temporario?'<span class="tg">Lar temporário</span>':'')+'</span>'+
+        (ig&&/^[A-Za-z0-9._]+$/.test(ig)?'<a class="btn btn-ghost btn-s" target="_blank" rel="noopener" href="https://instagram.com/'+encodeURIComponent(ig)+'"><span>@'+esc(ig)+'</span></a>':'')+(e.contato?'<span class="note">Contato: '+esc(e.contato)+'</span>':'')+'</article>'}
+    if(e.tipo==='historia'){return '<article class="hcard"><blockquote>'+esc((e.texto||'').slice(0,420))+((e.texto||'').length>420?'…':'')+'</blockquote><footer>'+(e.fotos&&e.fotos[0]?'<img src="'+esc(foto(e.fotos[0]))+'" alt="" loading="lazy">':'')+'<span><b>'+esc(e.titulo)+'</b>'+(e.nome?' · por '+esc(e.nome):'')+(e.cidade?' · '+esc(e.cidade):'')+'</span></footer></article>'}
+    if(e.tipo==='evento'){var d=e.data_ref?new Date(e.data_ref+'T12:00'):null,D2=e.dados||{};
+      return '<article class="ecard"><span class="dt"><b>'+(d?d.getDate():'—')+'</b><span>'+(d?d.toLocaleDateString('pt-BR',{month:'short'}).replace('.',''):'')+'</span></span><div><h3>'+esc(e.titulo)+'</h3><p>'+esc([D2.horario,D2.local,e.cidade].filter(Boolean).join(' · '))+'</p>'+(e.texto?'<p>'+esc(e.texto.slice(0,200))+'</p>':'')+'</div></article>'}
+    return '';
+  }
+
+  /* ================= VITRINES DA COMUNIDADE ================= */
+  function feeds(){
+    $$('[data-feed]').forEach(function(box){
+      var tipos=box.getAttribute('data-feed').split(','),lim=+box.getAttribute('data-limit')||12,key=box.getAttribute('data-feed');
+      var empty=$('[data-feed-empty="'+key+'"]'),filters=$('[data-filters="'+key+'"]'),tabs=$('[data-feed-tabs="'+key+'"]');
+      var q=db.from('envios_publicos').select('*').in('tipo',tipos).order(tipos[0]==='evento'?'data_ref':'publicado_em',{ascending:tipos[0]==='evento'}).limit(200);
+      q.then(function(r){if(r.error)throw r.error;var rows=r.data||[];
+        if(tipos[0]==='evento'){var hoje=new Date().toISOString().slice(0,10);rows=rows.filter(function(e){return !e.data_ref||e.data_ref>=hoje})}
+        if(!rows.length)return;
+        var st={t:tipos,especie:'',porte:'',cidade:''};
+        function draw(){var out=rows.filter(function(e){return st.t.indexOf(e.tipo)>-1&&(!st.especie||e.especie===st.especie)&&(!st.porte||e.porte===st.porte)&&(!st.cidade||norm(e.cidade).indexOf(norm(st.cidade))>-1)}).slice(0,lim);
+          box.innerHTML=out.map(ecard).join('')||'<p class="note">Nenhum resultado com esse filtro.</p>';box.hidden=false;if(empty)empty.hidden=true}
+        if(filters)$$('select,input',filters).forEach(function(el){el.addEventListener(el.tagName==='INPUT'?'input':'change',function(){st[el.name]=el.value;draw()})});
+        if(tabs)$$('button',tabs).forEach(function(b){b.addEventListener('click',function(){$$('button',tabs).forEach(function(x){x.setAttribute('aria-selected',x===b)});st.t=b.getAttribute('data-t').split(',');draw()})});
+        draw();
+      }).catch(function(e){console.warn('[Dicanimal] vitrine:',e&&e.message)});
+    });
+  }
+
+  /* ================= ANÚNCIO (animal, perdido, achado) ================= */
+  function anuncio(){
+    var root=$('[data-envio]');if(!root)return;
+    var id=new URLSearchParams(location.search).get('id');
+    var nao=function(){$$('section',root).forEach(function(s){s.hidden=!s.matches('[data-e=nao]')})};
+    if(!id){nao();return}
+    db.from('envios_publicos').select('*').eq('id',id).maybeSingle().then(function(r){var e=r.data;if(r.error||!e||['adocao','perdido','achado'].indexOf(e.tipo)<0){nao();return}
+      var set=function(k,h){var el=$('[data-e='+k+']',root);if(el)el.innerHTML=h;return el};
+      document.title=e.titulo+' · Dicanimal';
+      var lbl={adocao:'Para adoção',perdido:'Perdido',achado:'Encontrado'}[e.tipo];
+      set('crumb',e.tipo==='adocao'?'Adote':'Perdidos e achados');var cr=$('[data-e=crumb]',root);if(cr)cr.href=ROOT+(e.tipo==='adocao'?'adote.html':'perdidos.html');
+      set('titulo',esc(e.titulo));
+      set('tags','<span class="chip'+(e.tipo==='perdido'?' chip-dam':e.tipo==='achado'?' chip-ver':'')+'">'+lbl+'</span>');
+      set('meta',esc([VAL[e.especie],VAL[e.porte],VAL[e.sexo],e.idade].filter(Boolean).join(' · '))+(lugar(e)?' · '+ic('pin')+' '+esc(lugar(e)):'')+(e.data_ref?' · '+dia(e.data_ref):''));
+      set('texto','<p>'+esc(e.texto||'').replace(/\n+/g,'</p><p>')+'</p>');
+      var D=e.dados||{},kv=[];
+      if(e.tipo==='adocao'){['castrado','vacinado','vermifugado'].forEach(function(k){if(D[k])kv.push([k.charAt(0).toUpperCase()+k.slice(1),'sim'])});if(D.quem_cadastra)kv.push(['Cadastrado por',{protetor:'Protetor independente',ong:'ONG ou abrigo',tutor:'Tutor'}[D.quem_cadastra]||D.quem_cadastra])}
+      set('kv',kv.map(function(x){return '<div><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>'}).join(''));
+      if(e.fotos&&e.fotos.length){set('fotos','<div class="pf-photo"><img src="'+esc(foto(e.fotos[0]))+'" alt="'+esc(e.titulo)+'"></div>');
+        if(e.fotos.length>1){set('gal',e.fotos.slice(1).map(function(f){return '<img src="'+esc(foto(f))+'" alt="" loading="lazy">'}).join(''));$('[data-e=gal-box]',root).hidden=false}}
+      if(e.contato)set('contato','<div class="ct-box"><b>Contato de quem publicou</b><span>'+esc(e.nome||'')+' · '+esc(e.contato)+'</span></div>');
+      var f=$('.form-interesse',root);
+      if(f){$('[data-ref]',f).value=e.id;$('[data-ref-title]',f).value=(e.tipo==='adocao'?'Interesse em adotar: ':'Informação sobre: ')+e.titulo;
+        if(e.tipo!=='adocao'){$('.form-h h3',f).textContent=e.tipo==='perdido'?'Tenho uma informação':'Acho que é o meu pet';$('.form-h p',f).textContent='Conte o que você sabe. A equipe repassa a quem publicou o aviso.';
+          var ta=$('[name=texto]',f);if(ta)ta.placeholder='Onde e quando viu, detalhes que ajudem a confirmar…';$('button[type=submit] span',f).textContent='Enviar informação';$('[data-e=seguranca]',root).hidden=false}}
+      set('acts','<a class="btn btn-dam" href="#contato"><span>'+(e.tipo==='adocao'?'Quero adotar':e.tipo==='perdido'?'Tenho uma informação':'É o meu pet')+'</span></a>');
+    }).catch(function(){nao()});
+  }
+
+  /* ================= REVISTA ================= */
+  function corpo(t){return String(t||'').split(/\n\s*\n/).map(function(b){b=b.trim();if(!b)return '';if(/^## /.test(b))return '<h2>'+esc(b.slice(3))+'</h2>';return '<p>'+esc(b).replace(/\n/g,'<br>')+'</p>'}).join('')}
+  function revista(){
+    var grid=$('[data-materias]');if(!grid)return;
+    Promise.all([db.from('materias').select('id,slug,titulo,linha_fina,capa,destaque,publicado_em,categoria_id,autor_nome').in('status',['publicado','agendado']).order('publicado_em',{ascending:false}).limit(200),db.from('revista_categorias').select('*').eq('ativa',true).order('ordem')]).then(function(r){
+      if(r[0].error)throw r[0].error;var rows=r[0].data||[],cats=r[1].data||[];if(!rows.length)return;
+      var cat=function(id){return cats.filter(function(c){return c.id===id})[0]||{nome:'Revista',cor:'#15568C',slug:''}};
+      function card(m,big){var c=cat(m.categoria_id);return '<a class="mcard'+(big?' big':'')+'" style="--c:'+c.cor+'" href="'+ROOT+'materia.html?m='+encodeURIComponent(m.slug)+'"><span class="ph">'+(m.capa?'<img src="'+esc(midia(m.capa))+'" alt="" loading="lazy">':'<svg class="sym" viewBox="0 0 1790 1790" aria-hidden="true"><use href="#ds"/></svg>')+'</span><span class="bd"><span class="ed-l">'+esc(c.nome)+'</span><h3>'+esc(m.titulo)+'</h3>'+(m.linha_fina?'<p>'+esc(m.linha_fina)+'</p>':'')+'</span></a>'}
+      var dest=$('[data-rev-destaque]'),st='';
+      function draw(){var c=cats.filter(function(x){return x.slug===st})[0];var out=rows.filter(function(m){return !st||(c&&m.categoria_id===c.id)});
+        var d=!st&&out.filter(function(m){return m.destaque})[0];
+        if(dest){dest.innerHTML=d?card(d,true):'';dest.hidden=!d}
+        grid.innerHTML=out.filter(function(m){return m!==d}).map(function(m){return card(m)}).join('')||'<p class="note">Nenhuma matéria nesta editoria ainda.</p>';grid.hidden=false;var em=$('[data-materias-empty]');if(em)em.hidden=true}
+      var tabs=$('[data-rev-tabs]');
+      function pick(k){st=k;if(tabs)$$('button',tabs).forEach(function(x){x.setAttribute('aria-selected',x.getAttribute('data-rc')===k)});draw()}
+      if(tabs)$$('button',tabs).forEach(function(b){b.addEventListener('click',function(){pick(b.getAttribute('data-rc'))})});
+      $$('[data-rc-go]').forEach(function(a){a.addEventListener('click',function(){pick(a.getAttribute('data-rc-go'))})});
+      draw();
+    }).catch(function(e){console.warn('[Dicanimal] revista:',e&&e.message)});
+  }
+  function materia(){
+    var root=$('[data-materia]');if(!root)return;
+    var slug=new URLSearchParams(location.search).get('m'),set=function(k,h){var el=$('[data-m='+k+']',root);if(el)el.innerHTML=h;return el};
+    var miss=function(){set('titulo','Matéria <em>não encontrada.</em>');set('linha','Ela pode ter saído do ar. Veja as outras matérias da Revista.');set('corpo','<p><a class="btn btn-pet" href="'+ROOT+'revista.html"><span>Ir para a Revista</span></a></p>')};
+    if(!slug){miss();return}
+    db.from('materias').select('*,revista_categorias(nome,cor)').eq('slug',slug).maybeSingle().then(function(r){var m=r.data;if(r.error||!m){miss();return}
+      document.title=m.titulo+' · Revista Dicanimal';var md=$('meta[name=description]');if(md&&m.linha_fina)md.setAttribute('content',m.linha_fina);
+      set('cat',esc(m.revista_categorias&&m.revista_categorias.nome||'Matéria'));set('titulo',esc(m.titulo));set('linha',esc(m.linha_fina||''));
+      set('by',[m.autor_nome&&('Por '+esc(m.autor_nome)),m.publicado_em&&new Date(m.publicado_em).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})].filter(Boolean).join(' · '));
+      if(m.capa){var cv=set('capa','<img src="'+esc(midia(m.capa))+'" alt="">');cv.hidden=false}
+      set('corpo',corpo(m.corpo));
+      if(m.revisao_tecnica){var rv=set('revisao',ic('saude')+' '+esc(m.revisao_tecnica));rv.hidden=false}
+    }).catch(miss);
+  }
+
+  /* ================= STORE e KIDS ================= */
+  function produtos(){
+    $$('[data-produtos]').forEach(function(grid){
+      var linha=grid.getAttribute('data-produtos'),empty=$('[data-produtos-empty="'+linha+'"]'),tabs=$('[data-prod-tabs]');
+      db.from('produtos').select('*').eq('linha',linha).eq('status','publicado').order('ordem').then(function(r){if(r.error)throw r.error;var rows=r.data||[];if(!rows.length)return;
+        var cat=tabs?'fisico':'';
+        function draw(){var out=rows.filter(function(p){return !cat||p.catalogo===cat});
+          grid.innerHTML=out.map(function(p){var msg='Olá! Tenho interesse no produto '+p.nome+' da Store Dicanimal.',wa=window.waLink&&window.waLink(msg);
+            return '<article class="prod-card"><span class="ph">'+(p.fotos&&p.fotos[0]?'<img src="'+esc(midia(p.fotos[0]))+'" alt="'+esc(p.nome)+'" loading="lazy">':'<svg class="sym" viewBox="0 0 1790 1790" width="64" aria-hidden="true"><use href="#ds"/></svg>')+'</span><span class="bd"><span class="tg">'+(p.catalogo==='digital'?'Digital':'Físico')+'</span><h3>'+esc(p.nome)+'</h3>'+(p.descricao?'<p>'+esc(p.descricao.slice(0,180))+'</p>':'')+'<span class="price">'+esc(p.preco||'Sob consulta')+'</span>'+
+              (wa?'<a class="btn btn-ver btn-s" target="_blank" rel="noopener" href="'+esc(wa)+'">'+WA+'<span>Pedir pelo WhatsApp</span></a>':'<a class="btn btn-pet btn-s" href="#aviso"><span>Tenho interesse</span></a>')+'</span></article>'}).join('')||'<p class="note">Nenhum produto neste catálogo ainda.</p>';
+          grid.hidden=false;if(empty)empty.hidden=true}
+        if(tabs)$$('button',tabs).forEach(function(b){b.addEventListener('click',function(){$$('button',tabs).forEach(function(x){x.setAttribute('aria-selected',x===b)});cat=b.getAttribute('data-c');draw()})});
+        draw();
+      }).catch(function(e){console.warn('[Dicanimal] store:',e&&e.message)});
+    });
+  }
+
 
   if(!live)return;
   document.documentElement.classList.add('dica-live');
-  guia();vitrine();mapa();perfil();
+  guia();vitrine();mapa();perfil();feeds();anuncio();revista();materia();produtos();
 })();

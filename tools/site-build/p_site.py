@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Site público Dicanimal v3. Gera todas as páginas públicas."""
+import re
 from ui import *
 
 PIN = 'M23 0C10.3 0 0 10.1 0 22.6 0 39.5 23 58 23 58s23-18.5 23-35.4C46 10.1 35.7 0 23 0z'
@@ -58,10 +59,11 @@ def demo_card(name='dalmata', title='Seu negócio aqui', cat='Pet shop', icon='s
 def home():
     fronts = [
         ('guia.html', 'Guia Animal', 'Profissionais e serviços pet, com perfis revisados pela equipe.', S('parceiro', cls='seal', label=False), VER, 'no ar'),
-        ('adote.html', 'Adote', 'A causa no centro: adoção responsável, com respeito.', S('adocao', cls='seal', label=False), DAM, 'no ar'),
-        ('universo.html#revista', 'Revista', 'A herança editorial de mais de dez anos, no digital.', S('revista', cls='seal', label=False), CAR, 'em preparação'),
-        ('universo.html#store', 'Store', 'Uma Store, dois catálogos: produtos físicos e digitais.', S('store', cls='seal', label=False), DAM2, 'em preparação'),
-        ('universo.html#kids', 'Kids', 'Histórias que ensinam, desde cedo, o cuidado com os bichos.', S('kids', cls='seal', label=False), PET, 'em preparação'),
+        ('adote.html', 'Adote', 'Animais esperando um lar, protetores e ONGs. A causa no centro.', S('adocao', cls='seal', label=False), DAM, 'no ar'),
+        ('perdidos.html', 'Perdidos e achados', 'Avisos revisados para ajudar cada pet a voltar para casa.', S('adote', cls='seal', label=False), CAR, 'no ar'),
+        ('revista.html', 'Revista', 'A herança editorial de mais de dez anos, agora no digital e aberta a quem lê.', S('revista', cls='seal', label=False), PET3, 'no ar'),
+        ('store.html', 'Store', 'Uma Store, dois catálogos: produtos físicos e digitais.', S('store', cls='seal', label=False), DAM2, 'em preparação'),
+        ('kids.html', 'Kids', 'Histórias que ensinam, desde cedo, o cuidado com os bichos.', S('kids', cls='seal', label=False), PET, 'em preparação'),
     ]
     fr = ''.join(f'<a class="front" href="{h}" style="--c:{c}"><span class="front-s">{s}</span><span class="st{" st-live" if st == "no ar" else ""}"><i></i>{st}</span><h3>{t}</h3><p>{d}</p><span class="go">{"Explorar" if st == "no ar" else "Ver o que vem"} {ARROW}</span></a>' for h, t, d, s, c, st in fronts)
     words = ['veterinários', 'banho e tosa', 'pet shops', 'adestradores', 'hospedagem']
@@ -125,8 +127,8 @@ def home():
 
 <section class="sec band-mar">
   <div class="wrap">
-    <div class="sh">{kick('O universo Dicanimal')}<h2 data-r>Uma marca, <em>cinco portas.</em></h2>
-    <p class="lead" data-r>A marca-mãe assina tudo e cada frente tem o seu selo. O Guia e a causa já estão no ar; as outras portas chegam com o mesmo cuidado.</p></div>
+    <div class="sh">{kick('O universo Dicanimal')}<h2 data-r>Uma marca, <em>seis portas.</em></h2>
+    <p class="lead" data-r>A marca-mãe assina tudo e cada frente tem o seu selo. Guia, Adote, Perdidos e achados e Revista já estão abertos; Store e Kids chegam com o mesmo cuidado.</p></div>
     <div class="fronts" data-carousel>{fr}</div>
     <div class="car-nav" aria-hidden="true"><button type="button" data-car="-1" aria-label="Anterior">{ARROW}</button><button type="button" data-car="1" aria-label="Próximo">{ARROW}</button></div>
   </div>
@@ -233,11 +235,30 @@ def guia():
   </div>
 </section>
 
+{indicar()}
+
 {biz_band()}
 '''
     return page('guia.html', 'Guia Animal · Dicanimal · profissionais e serviços pet perto de você',
                 'Encontre veterinários, pet shops, banho e tosa, adestramento e hospedagem perto de você no Guia Animal da Dicanimal, com perfis revisados e contato direto.',
                 'guia', body)
+
+
+def indicar():
+    from p_comunidade import envio_form, fl, uf_sel, quem
+    form = envio_form('indicacao', 'Indicar uma empresa', 'Conhece um bom profissional ou serviço pet? Indique. A equipe entra em contato com a empresa e confere tudo antes de qualquer perfil ir ao ar.',
+        f'''<div class="row2">{fl('Nome da empresa ou profissional', 'titulo', req=True, attrs='maxlength="120"')}<label class="fl"><span>Categoria</span><select name="categoria">{cat_opts('Escolha')}</select></label></div>
+  <div class="row2">{fl('Cidade', 'cidade', req=True)}{uf_sel()}</div>
+  <div class="row2">{fl('Instagram, site ou telefone da empresa', 'referencia')}{fl('Bairro', 'bairro', attrs='maxlength="80"')}</div>
+  {fl('Por que você indica', 'texto', 'area', attrs='rows="3" maxlength="1500"', full=True)}
+  {quem(public=False)}''', 'Enviar indicação', 'Indicação recebida.', 'Obrigado. A equipe conversa com a empresa antes de qualquer publicação.')
+    return f'''<section class="sec band-cre" id="indicar">
+  <div class="wrap g-split form-g">
+    <div class="sh">{kick('Indique')}<h2 data-r>Conhece alguém <em>que cuida bem?</em></h2>
+    <p class="lead" data-r>As indicações ajudam a formar o Guia de cada cidade. Nenhuma empresa aparece sem conversar com a equipe e passar pela revisão.</p></div>
+    {form}
+  </div>
+</section>'''
 
 
 def biz_band():
@@ -702,13 +723,11 @@ def notfound():
 </section>'''
     html = page('404.html', 'Página não encontrada · Dicanimal', 'Página não encontrada.', '', body, noindex=True, data=False)
     # caminhos absolutos: a 404 é servida em qualquer endereço
-    return html.replace('href="assets/', 'href="/assets/').replace('src="assets/', 'src="/assets/').replace('srcset="assets/', 'srcset="/assets/') \
-        .replace(' assets/img/', ' /assets/img/').replace('href="index.html"', 'href="/"').replace('.html"', '.html"').replace('href="guia.html', 'href="/guia.html') \
-        .replace('href="anuncie.html', 'href="/anuncie.html').replace('href="adote.html', 'href="/adote.html').replace('href="minha-historia.html', 'href="/minha-historia.html') \
-        .replace('href="universo.html', 'href="/universo.html').replace('href="mapa.html', 'href="/mapa.html').replace('href="privacidade.html', 'href="/privacidade.html')
-
+    html = re.sub(r'(href|src)="(?!/|https?:|#|mailto:|data:)([^"]+)"', r'\1="/\2"', html)
+    html = re.sub(r'(srcset="|, )assets/', r'\1/assets/', html)
+    return html.replace('href="/index.html"', 'href="/"')
 
 def pages():
     return [('index.html', home()), ('guia.html', guia()), ('mapa.html', mapa()), ('parceiro.html', parceiro()),
-            ('anuncie.html', anuncie()), ('adote.html', adote()), ('minha-historia.html', historia()),
-            ('universo.html', universo()), ('privacidade.html', privacidade()), ('404.html', notfound())]
+            ('anuncie.html', anuncie()), ('minha-historia.html', historia()),
+            ('privacidade.html', privacidade()), ('404.html', notfound())]
