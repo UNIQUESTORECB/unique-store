@@ -43,3 +43,10 @@
   from = "/*"
   to = "/404.html"
   status = 404
+
+# Link da bio (Instagram/Facebook)
+[[redirects]]
+  from = "/bio"
+  to = "/links.html"
+  status = 301
+  force = true
