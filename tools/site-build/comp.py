@@ -270,14 +270,13 @@ def page(title, desc, active, body, base='', noindex=False, extra_head='', bare=
 <link rel="preload" href="{base}assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{base}assets/fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
 {f'<link rel="stylesheet" href="{base}assets/vendor/leaflet/leaflet.css">' if leaflet else ''}
-<link rel="stylesheet" href="{base}assets/css/dicanimal.css?v={_v('assets/css/dicanimal.css')}">
+<link rel="stylesheet" href="{base}assets/css/admin.css?v={_v('assets/css/admin.css')}">
 {extra_head}
 </head>
 <body>
 {SPRITE}
 <a class="sr" href="#conteudo">Pular para o conteúdo</a>
 {body if bare else header(active, base) + chr(10) + '<main id="conteudo">' + body + '</main>' + chr(10) + footer(base)}
-<script src="{base}assets/js/main.js?v={_v('assets/js/main.js')}" defer></script>
 {_data_scripts(base, leaflet) if data else ''}{scripts}
 </body>
 </html>'''

@@ -80,7 +80,7 @@
   function route(){
     if(!S.me)return;
     var h=location.hash.replace(/^#/,'')||'inicio',parts=h.split('/'),fn=ROUTES[parts[0]]||inicio;
-    $$('.adm-nav a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+parts[0]||(parts[0]==='parceiro'&&a.getAttribute('href')==='#parceiros'))});
+    $$('.adm-nav a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+parts[0]||(parts[0]==='parceiro'&&a.getAttribute('href')==='#parceiros')||(parts[0]==='envio'&&a.getAttribute('href')==='#moderacao')||(parts[0]==='materia'&&a.getAttribute('href')==='#materias')||(parts[0]==='produto'&&a.getAttribute('href')==='#produtos'))});
     view.innerHTML='<div class="adm-loading">'+ic('pata')+' Carregando…</div>';
     window.scrollTo(0,0);
     Promise.resolve(fn(parts[1])).catch(fail);
@@ -94,7 +94,7 @@
     return Promise.all([db.rpc('resumo_painel'),db.from('parceiros').select('id,nome,status,atualizado_em').in('status',['pendente','em_revisao']).order('atualizado_em').limit(6),db.from('leads').select('id,empresa,cidade,criado_em').eq('status','novo').order('criado_em',{ascending:false}).limit(6)])
     .then(function(r){
       var R=ok(r[0])||{},pend=ok(r[1]),novos=ok(r[2]);
-      var k=[['Leads novos','celular','#E84393',R.leads_novos,'#leads'],['Perfis a revisar','revista','#50AEEB',R.a_revisar,'#parceiros/pendente'],['Perfis no ar','pin','#2E9E6B',R.publicados,'#parceiros/publicado'],['Renovações em 30 dias','coleira','#15568C',R.renovacoes,'#parceiros']];
+      var k=[['Envios a moderar','coracao','#C9307A',R.envios_pendentes,'#moderacao'],['Leads novos','celular','#E84393',R.leads_novos,'#leads'],['Perfis a revisar','revista','#50AEEB',R.a_revisar,'#parceiros/pendente'],['Perfis no ar','pin','#2E9E6B',R.publicados,'#parceiros/publicado'],['Renovações em 30 dias','coleira','#15568C',R.renovacoes,'#parceiros']];
       var ps=R.por_status||{},fn=R.funil||{};
       var todo=pend.map(function(p){return '<a class="todo-it" href="#parceiro/'+p.id+'"><span class="tile" style="--c:#50AEEB">'+ic('revista')+'</span><div><b>'+esc(p.nome)+'</b><span>'+STATUS[p.status][0]+' · '+dt(p.atualizado_em)+'</span></div></a>'}).join('')+
         novos.map(function(l){return '<a class="todo-it" href="#leads"><span class="tile" style="--c:#E84393">'+ic('celular')+'</span><div><b>'+esc(l.empresa)+'</b><span>Lead novo'+(l.cidade?' · '+esc(l.cidade):'')+' · '+dt(l.criado_em)+'</span></div></a>'}).join('');
@@ -424,6 +424,172 @@
         return '<tr><td>'+dt(a.criado_em)+'</td><td>'+esc(eq[a.user_id]||(a.user_id?'conta '+a.user_id.slice(0,6):'site público'))+'</td><td><span class="mini">'+esc(a.tabela)+'</span> '+esc({insert:'criou',update:'alterou',delete:'apagou'}[a.acao]||a.acao)+(ch?' <span class="note">('+esc(ch)+')</span>':'')+'</td><td>'+esc(nome(a))+'</td></tr>'}).join('')+'</tbody></table></div></section>';
     });
   }
+
+
+  /* ================= MODERAÇÃO: tudo que o público envia ================= */
+  var TIPO={adocao:['Animal para adoção','coracao','#E84393',true],interesse:['Interesse em adotar','social','#C9307A',false],protetor:['Protetor ou ONG','casa','#2E9E6B',true],historia:['História de adoção','revista','#1E6AAB',true],
+    perdido:['Animal perdido','pin','#C98A00',true],achado:['Animal encontrado','focinho','#50AEEB',true],texto:['Texto para a Revista','revista','#15568C',false],pauta:['Sugestão de pauta','estrela','#1E6AAB',false],
+    indicacao:['Indicação para o Guia','pin','#15568C',false],evento:['Feira ou evento','desperta','#2E9E6B',true]};
+  var EST={pendente:['Pendente','#C98A00'],em_analise:['Em análise','#1E6AAB'],publicado:['Publicado','#2E9E6B'],recusado:['Recusado','#C9307A'],encerrado:['Encerrado','#4B6276'],arquivado:['Arquivado','#8a96a3']};
+  var CAMPO={especie:'Espécie',porte:'Porte',sexo:'Sexo',idade:'Idade',cidade:'Cidade',uf:'UF',bairro:'Bairro',data_ref:'Data'};
+  var VAL={cao:'Cão',gato:'Gato',outro:'Outro',pequeno:'Pequeno',medio:'Médio',grande:'Grande',macho:'Macho',femea:'Fêmea',nao_sei:'Não sei'};
+  function ebadge(st){var s=EST[st]||[st,'#4B6276'];return '<span class="st-badge" style="--c:'+s[1]+'">'+s[0]+'</span>'}
+  function foto(path){return C.supabaseUrl+'/storage/v1/object/public/envios/'+String(path).split('/').map(encodeURIComponent).join('/')}
+  function moderacao(arg){
+    var st={tipo:'',status:'pendente'};if(arg&&TIPO[arg])st.tipo=arg;else if(arg&&EST[arg])st.status=arg;
+    view.innerHTML=top('Moderação','<span class="chip chip-dam">nada do público vai ao ar sem revisão</span>')+
+      '<div class="box"><div class="filters"><select class="in" data-f="tipo"><option value="">Todos os tipos</option>'+Object.keys(TIPO).map(function(k){return '<option value="'+k+'"'+(k===st.tipo?' selected':'')+'>'+TIPO[k][0]+'</option>'}).join('')+'</select>'+
+      '<select class="in" data-f="status"><option value="">Todos os status</option>'+Object.keys(EST).map(function(k){return '<option value="'+k+'"'+(k===st.status?' selected':'')+'>'+EST[k][0]+'</option>'}).join('')+'</select></div><div data-list></div></div>'+
+      '<p class="note">'+ic('coracao')+' Regras: nenhuma venda de animais; nada de imagens de sofrimento; contato só aparece no site se a pessoa autorizou; perdidos e achados saem do ar sozinhos em 60 dias.</p>';
+    var list=$('[data-list]',view);
+    function load(){
+      var q=db.from('envios').select('id,tipo,status,titulo,cidade,uf,nome,criado_em,fotos').order('criado_em',{ascending:false}).limit(300);
+      if(st.tipo)q=q.eq('tipo',st.tipo);if(st.status)q=q.eq('status',st.status);
+      return q.then(function(r){var rows=ok(r);
+        if(!rows.length){list.innerHTML='<div class="empty"><b style="color:var(--pet)">Nada aqui.</b><span>Os envios do site (adoção, perdidos e achados, protetores, textos, pautas, indicações e eventos) chegam nesta fila.</span></div>';return}
+        list.innerHTML='<div class="tbl"><table><thead><tr><th>Envio</th><th>Tipo</th><th>Cidade</th><th>Status</th><th>Recebido</th></tr></thead><tbody>'+rows.map(function(e){var t=TIPO[e.tipo]||[e.tipo];
+          return '<tr data-href="#envio/'+e.id+'"><td><b>'+esc(e.titulo)+'</b>'+(e.fotos&&e.fotos.length?' <span class="mini">'+e.fotos.length+' foto(s)</span>':'')+'<br><span class="note">por '+esc(e.nome)+'</span></td><td><span class="mini" style="--c:'+t[2]+'">'+esc(t[0])+'</span></td><td>'+esc([e.cidade,e.uf].filter(Boolean).join('/')||'—')+'</td><td>'+ebadge(e.status)+'</td><td>'+dt(e.criado_em)+'</td></tr>'}).join('')+'</tbody></table></div>';
+        $$('tr[data-href]',list).forEach(function(tr){tr.addEventListener('click',function(){location.hash=tr.getAttribute('data-href')})});
+      });
+    }
+    $$('[data-f]',view).forEach(function(el){el.addEventListener('change',function(){st[el.getAttribute('data-f')]=el.value;load().catch(fail)})});
+    return load();
+  }
+  function envio(id){
+    return db.from('envios').select('*').eq('id',id).single().then(function(r){
+      var e=ok(r),t=TIPO[e.tipo]||[e.tipo,'pata','#15568C',false],ed=can('editar'),pub=can('publicar');
+      var ref=e.ref_id?db.from('envios').select('id,titulo,tipo').eq('id',e.ref_id).maybeSingle():Promise.resolve({data:null});
+      return ref.then(function(rr){var R=rr.data;
+      var campos=Object.keys(CAMPO).filter(function(k){return e[k]}).map(function(k){return '<div><span>'+CAMPO[k]+'</span><b>'+esc(VAL[e[k]]||(k==='data_ref'?dia(e[k]):e[k]))+'</b></div>'}).join('')+
+        Object.keys(e.dados||{}).map(function(k){var v=e.dados[k];if(v===''||v==null)return '';return '<div><span>'+esc(k.replace(/_/g,' '))+'</span><b>'+esc(Array.isArray(v)?v.join(', '):(v===true?'sim':v===false?'não':v))+'</b></div>'}).join('');
+      view.innerHTML=top(esc(t[0]),ebadge(e.status)+'<a class="btn btn-ghost btn-sm" href="#moderacao" style="margin-left:auto">← Moderação</a>')+
+      '<div class="ed"><div class="ed-main">'+
+        '<section class="box"><h2>Conteúdo enviado</h2><div class="form">'+
+          '<div class="fl"><label>Título (pode corrigir antes de publicar)</label><input class="in" data-k="titulo" value="'+esc(e.titulo)+'"'+(ed?'':' disabled')+'></div>'+
+          '<div class="fl"><label>Texto</label><textarea class="in" rows="8" data-k="texto"'+(ed?'':' disabled')+'>'+esc(e.texto||'')+'</textarea></div>'+
+          '<div class="row"><div class="fl"><label>Cidade</label><input class="in" data-k="cidade" value="'+esc(e.cidade||'')+'"'+(ed?'':' disabled')+'></div><div class="fl"><label>UF</label><input class="in" data-k="uf" maxlength="2" value="'+esc(e.uf||'')+'"'+(ed?'':' disabled')+'></div></div>'+
+          (campos?'<div class="kv">'+campos+'</div>':'')+
+          (R?'<p class="note">Referente a: <a href="#envio/'+R.id+'">'+esc(R.titulo)+'</a></p>':'')+
+          (e.fotos.length?'<div class="mlist">'+e.fotos.map(function(f){return '<figure><a href="'+esc(foto(f))+'" target="_blank" rel="noopener"><img src="'+esc(foto(f))+'" alt=""></a></figure>'}).join('')+'</div>':'<p class="note">Sem fotos.</p>')+
+        '</div></section>'+
+        '<section class="box"><h2>Anotações da equipe</h2><textarea class="in" rows="3" data-k="notas_equipe"'+(ed?'':' disabled')+'>'+esc(e.notas_equipe||'')+'</textarea></section>'+
+      '</div><aside class="ed-side">'+
+        '<section class="box"><h2>Quem enviou</h2><p><b>'+esc(e.nome)+'</b><br>'+esc(e.contato)+'</p><p class="note">'+(e.contato_publico?'Autorizou mostrar o contato no site.':'NÃO autorizou mostrar o contato no site. A equipe faz a ponte.')+'</p><p class="note">Recebido em '+dt(e.criado_em)+(e.publicado_em?'<br>Publicado em '+dt(e.publicado_em):'')+(e.expira_em?'<br>Sai do ar em '+dt(e.expira_em):'')+'</p></section>'+
+        (ed?'<section class="box"><h2>Decisão</h2><div class="acts-col">'+
+          (t[3]&&pub?'<button type="button" class="btn btn-ver btn-block" data-st="publicado">Aprovar e publicar</button>':'')+
+          (!t[3]?'<button type="button" class="btn btn-pet btn-block" data-st="em_analise">Marcar em análise</button>':'')+
+          (e.tipo==='texto'&&pub?'<button type="button" class="btn btn-car btn-block" data-mat>Criar matéria a partir do texto</button>':'')+
+          (e.tipo==='pauta'&&pub?'<button type="button" class="btn btn-car btn-block" data-mat>Criar rascunho de matéria</button>':'')+
+          (e.tipo==='indicacao'?'<button type="button" class="btn btn-car btn-block" data-parc>Criar parceiro em rascunho</button>':'')+
+          '<button type="button" class="btn btn-ghost btn-block" data-st="encerrado">'+({adocao:'Encerrar (adotado)',perdido:'Encerrar (reencontrado)',achado:'Encerrar (tutor achado)'}[e.tipo]||'Encerrar')+'</button>'+
+          '<button type="button" class="btn btn-ghost btn-block" data-st="recusado">Recusar</button>'+
+          '<button type="button" class="btn btn-ghost btn-block" data-save>Salvar correções</button>'+
+          (can('admin')?'<button type="button" class="btn btn-ghost btn-block" data-del>Excluir de vez</button>':'')+
+        '</div><p class="note">Ao publicar, aparece na página pública da frente. Recusas não avisam a pessoa automaticamente: responda pelo contato dela.</p></section>':'')+
+      '</aside></div>';
+      function patch(extra){var g=function(k){var el=$('[data-k='+k+']',view);return el?el.value.trim():null};
+        var d={titulo:g('titulo'),texto:g('texto')||null,cidade:g('cidade')||null,uf:(g('uf')||'').toUpperCase()||null,notas_equipe:g('notas_equipe')||null};
+        Object.keys(extra||{}).forEach(function(k){d[k]=extra[k]});return db.from('envios').update(d).eq('id',id).then(ok)}
+      $$('[data-st]',view).forEach(function(b){b.addEventListener('click',function(){
+        var s=b.getAttribute('data-st'),ex={status:s};
+        if(s==='recusado'){var m=prompt('Motivo da recusa (fica só no painel):');if(m===null)return;ex.motivo_recusa=m}
+        if(s==='publicado'&&e.tipo==='adocao'&&!confirm('Confirma que não há venda, as fotos não mostram sofrimento e os dados conferem?'))return;
+        patch(ex).then(function(){toast('Status: '+EST[s][0]+'.','ok');route()}).catch(fail)})});
+      var sv=$('[data-save]',view);if(sv)sv.addEventListener('click',function(){patch().then(function(){toast('Correções salvas.','ok')}).catch(fail)});
+      var dl=$('[data-del]',view);if(dl)dl.addEventListener('click',function(){if(prompt('Para excluir de vez, digite EXCLUIR.')!=='EXCLUIR')return;
+        (e.fotos.length?db.storage.from('envios').remove(e.fotos):Promise.resolve()).then(function(){return db.from('envios').delete().eq('id',id)}).then(function(r){ok(r);toast('Envio excluído.','ok');location.hash='#moderacao'}).catch(fail)});
+      var mt=$('[data-mat]',view);if(mt)mt.addEventListener('click',function(){
+        db.from('materias').insert({titulo:e.titulo.slice(0,160),slug:slugify(e.titulo)+'-'+Math.random().toString(36).slice(2,5),corpo:e.texto,autor_nome:e.tipo==='texto'?e.nome:null,envio_id:e.id,status:'rascunho'}).select('id').single()
+          .then(function(x){var mid=ok(x).id;return patch({status:'em_analise'}).then(function(){location.hash='#materia/'+mid})}).catch(fail)});
+      var pc=$('[data-parc]',view);if(pc)pc.addEventListener('click',function(){
+        db.from('parceiros').insert({nome:e.titulo.slice(0,120),slug:slugify(e.titulo)+'-'+Math.random().toString(36).slice(2,5),notas_internas:'Indicação do público ('+e.nome+'): '+(e.texto||'')}).select('id').single()
+          .then(function(x){var pid=ok(x).id;return (e.cidade?db.from('parceiro_localizacao').insert({parceiro_id:pid,cidade:e.cidade,uf:e.uf||'SP'}):Promise.resolve()).then(function(){return patch({status:'encerrado'})}).then(function(){location.hash='#parceiro/'+pid})}).catch(fail)});
+      });
+    });
+  }
+
+  /* ================= REVISTA ================= */
+  function rcats(){return db.from('revista_categorias').select('*').order('ordem').then(ok)}
+  function materias(){
+    return Promise.all([db.from('materias').select('id,titulo,status,destaque,categoria_id,autor_nome,atualizado_em').order('atualizado_em',{ascending:false}).limit(300),rcats()]).then(function(r){
+      var rows=ok(r[0]),cats=r[1],cn=function(id){var c=cats.filter(function(x){return x.id===id})[0];return c?c.nome:'—'};
+      view.innerHTML=top('Revista',can('editar')?'<a class="btn btn-dam btn-sm" href="#materia/novo" style="margin-left:auto">+ Nova matéria</a>':'')+
+        '<section class="box">'+(rows.length?'<div class="tbl"><table><thead><tr><th>Matéria</th><th>Editoria</th><th>Status</th><th>Atualizada</th></tr></thead><tbody>'+rows.map(function(m){
+          return '<tr data-href="#materia/'+m.id+'"><td><b>'+esc(m.titulo)+'</b>'+(m.destaque?' <span class="mini dam">destaque</span>':'')+(m.autor_nome?'<br><span class="note">'+esc(m.autor_nome)+'</span>':'')+'</td><td>'+esc(cn(m.categoria_id))+'</td><td>'+badge(m.status)+'</td><td>'+dt(m.atualizado_em)+'</td></tr>'}).join('')+'</tbody></table></div>'
+          :'<div class="empty"><b style="color:var(--pet)">Nenhuma matéria ainda.</b><span>Crie a primeira ou transforme um texto enviado pelo público (Moderação → Texto para a Revista).</span></div>')+'</section>'+
+        '<section class="box"><h2>Editorias</h2><div class="esps">'+cats.map(function(c){return '<span class="mini" style="--c:'+c.cor+'">'+esc(c.nome)+'</span>'}).join('')+'</div><p class="note">Lista inicial proposta, a confirmar com a Paula.</p></section>';
+      $$('tr[data-href]',view).forEach(function(tr){tr.addEventListener('click',function(){location.hash=tr.getAttribute('data-href')})});
+    });
+  }
+  function materia(id){
+    var novo=!id||id==='novo';
+    return Promise.all([novo?Promise.resolve({data:{titulo:'',slug:'',status:'rascunho',destaque:false}}):db.from('materias').select('*').eq('id',id).single(),rcats()]).then(function(r){
+      var M=ok(r[0]),cats=r[1],ed=can('editar'),pub=can('publicar'),dis=ed?'':' disabled';
+      var f=function(l,k,a){return '<div class="fl"><label>'+l+'</label><input class="in" name="'+k+'" value="'+esc(M[k]==null?'':M[k])+'" '+(a||'')+dis+'></div>'};
+      view.innerHTML=top(novo?'Nova matéria':esc(M.titulo),(novo?'':badge(M.status))+'<a class="btn btn-ghost btn-sm" href="#materias" style="margin-left:auto">← Revista</a>')+
+      '<form class="ed" novalidate><div class="ed-main"><section class="box"><div class="form">'+
+        f('Título *','titulo','maxlength="160" required')+f('Endereço (slug) *','slug','pattern="[a-z0-9]+(-[a-z0-9]+)*"')+f('Linha fina','linha_fina','maxlength="280"')+
+        '<div class="fl"><label>Texto (parágrafos separados por linha em branco; "## " no começo vira intertítulo)</label><textarea class="in" name="corpo" rows="16"'+dis+'>'+esc(M.corpo||'')+'</textarea></div>'+
+      '</div></section></div><aside class="ed-side"><section class="box"><h2>Publicação</h2><div class="form">'+
+        '<div class="fl"><label>Editoria</label><select class="in" name="categoria_id"'+dis+'><option value="">—</option>'+cats.map(function(c){return '<option value="'+c.id+'"'+(c.id===M.categoria_id?' selected':'')+'>'+esc(c.nome)+'</option>'}).join('')+'</select></div>'+
+        f('Autor','autor_nome')+f('Revisão técnica (obrigatória em Saúde)','revisao_tecnica','placeholder="Ex.: Revisado por médica-veterinária, CRMV…"')+
+        '<label class="check"><input type="checkbox" name="destaque"'+(M.destaque?' checked':'')+dis+'> Destaque na Revista</label>'+
+        '<div class="fl"><label>Capa</label>'+(M.capa?'<img src="'+esc(midia(M.capa))+'" alt="" style="width:100%;border-radius:12px;margin-bottom:.5rem">':'')+(ed?'<input type="file" accept="image/jpeg,image/png,image/webp" data-capa>':'')+'</div>'+
+        '<div class="fl"><label>Status</label><select class="in" name="status"'+dis+'>'+['rascunho','pendente','publicado','arquivado'].filter(function(s){return pub||s==='rascunho'||s==='pendente'||s===M.status}).map(function(s){return '<option value="'+s+'"'+(s===M.status?' selected':'')+'>'+STATUS[s][0]+'</option>'}).join('')+'</select></div>'+
+        (ed?'<button type="submit" class="btn btn-pet btn-block">Salvar</button>':'')+
+        (M.status==='publicado'&&M.slug?'<a class="btn btn-ghost btn-block" target="_blank" href="../materia.html?m='+esc(M.slug)+'">Ver no site</a>':'')+
+      '</div></section></aside></form>';
+      var form=$('form',view);
+      form.titulo.addEventListener('input',function(){if(novo)form.slug.value=slugify(form.titulo.value)});
+      var capa=M.capa||null,cf=$('[data-capa]',view);
+      if(cf)cf.addEventListener('change',function(){var file=cf.files[0];if(!file)return;if(file.size>5242880){toast('Arquivo acima de 5 MB.','err');return}
+        var path='revista/'+Date.now()+'-'+slugify(file.name).slice(0,40)+'.'+((file.name.split('.').pop()||'jpg').toLowerCase());
+        db.storage.from('midia').upload(path,file,{contentType:file.type}).then(function(x){ok(x);capa=path;toast('Capa enviada. Salve para aplicar.','ok')}).catch(fail)});
+      form.addEventListener('submit',function(ev){ev.preventDefault();
+        var cat=cats.filter(function(c){return c.id===+form.categoria_id.value})[0];
+        if(form.status.value==='publicado'&&cat&&cat.slug==='saude'&&!form.revisao_tecnica.value.trim()){toast('Matéria de Saúde só publica com revisão técnica informada.','err');return}
+        var d={titulo:form.titulo.value.trim(),slug:form.slug.value.trim()||slugify(form.titulo.value),linha_fina:form.linha_fina.value.trim()||null,corpo:form.corpo.value,categoria_id:+form.categoria_id.value||null,autor_nome:form.autor_nome.value.trim()||null,revisao_tecnica:form.revisao_tecnica.value.trim()||null,destaque:form.destaque.checked,status:form.status.value,capa:capa};
+        (novo?db.from('materias').insert(d).select('id').single():db.from('materias').update(d).eq('id',id).select('id').single()).then(function(x){var nid=ok(x).id;toast('Matéria salva.','ok');if(novo)location.hash='#materia/'+nid;else route()}).catch(fail);
+      });
+    });
+  }
+
+  /* ================= STORE e KIDS ================= */
+  function produtos(){
+    return db.from('produtos').select('id,nome,linha,catalogo,preco,status,atualizado_em').order('linha').order('ordem').limit(300).then(function(r){
+      var rows=ok(r);
+      view.innerHTML=top('Store e Kids',can('publicar')?'<a class="btn btn-dam btn-sm" href="#produto/novo" style="margin-left:auto">+ Novo produto</a>':'')+
+        '<section class="box">'+(rows.length?'<div class="tbl"><table><thead><tr><th>Produto</th><th>Linha</th><th>Catálogo</th><th>Preço</th><th>Status</th></tr></thead><tbody>'+rows.map(function(p){
+          return '<tr data-href="#produto/'+p.id+'"><td><b>'+esc(p.nome)+'</b></td><td>'+(p.linha==='kids'?'Kids':'Store')+'</td><td>'+(p.catalogo==='digital'?'Digital':'Físico')+'</td><td>'+esc(p.preco||'sob consulta')+'</td><td>'+badge(p.status)+'</td></tr>'}).join('')+'</tbody></table></div>'
+          :'<div class="empty"><b style="color:var(--pet)">Catálogo vazio.</b><span>A Store começa do zero: cadastre os produtos físicos e digitais quando o catálogo for aprovado.</span></div>')+'</section>'+
+        '<p class="note">'+ic('sacola')+' O pedido é fechado com a equipe (WhatsApp oficial quando configurado). Nenhum pagamento acontece no site.</p>';
+      $$('tr[data-href]',view).forEach(function(tr){tr.addEventListener('click',function(){location.hash=tr.getAttribute('data-href')})});
+    });
+  }
+  function produto(id){
+    var novo=!id||id==='novo';
+    return (novo?Promise.resolve({data:{nome:'',slug:'',linha:'store',catalogo:'fisico',status:'rascunho',fotos:[],ordem:0}}):db.from('produtos').select('*').eq('id',id).single()).then(function(r){
+      var P=ok(r),ed=can('publicar'),dis=ed?'':' disabled';
+      var f=function(l,k,a){return '<div class="fl"><label>'+l+'</label><input class="in" name="'+k+'" value="'+esc(P[k]==null?'':P[k])+'" '+(a||'')+dis+'></div>'};
+      var sel=function(l,k,o){return '<div class="fl"><label>'+l+'</label><select class="in" name="'+k+'"'+dis+'>'+o.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===P[k]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div>'};
+      view.innerHTML=top(novo?'Novo produto':esc(P.nome),'<a class="btn btn-ghost btn-sm" href="#produtos" style="margin-left:auto">← Store e Kids</a>')+
+      '<form class="ed" novalidate><div class="ed-main"><section class="box"><div class="form">'+f('Nome *','nome','required maxlength="140"')+f('Endereço (slug) *','slug')+
+        '<div class="row">'+sel('Linha','linha',[['store','Store'],['kids','Kids']])+sel('Catálogo','catalogo',[['fisico','Físico'],['digital','Digital (e-book, guia)']])+'</div>'+
+        '<div class="fl"><label>Descrição</label><textarea class="in" name="descricao" rows="6"'+dis+'>'+esc(P.descricao||'')+'</textarea></div>'+
+        f('Preço (texto; vazio = sob consulta)','preco')+f('Ordem','ordem','type="number"')+
+        '<div class="fl"><label>Foto</label>'+(P.fotos[0]?'<img src="'+esc(midia(P.fotos[0]))+'" alt="" style="width:160px;border-radius:12px">':'')+(ed?'<input type="file" accept="image/jpeg,image/png,image/webp" data-foto>':'')+'</div>'+
+        sel('Status','status',[['rascunho','Rascunho'],['publicado','Publicado'],['arquivado','Arquivado']])+
+        (ed?'<button type="submit" class="btn btn-pet">Salvar</button>':'')+'</div></section></div></form>';
+      var form=$('form',view),fotos=P.fotos.slice(),ff=$('[data-foto]',view);
+      form.nome.addEventListener('input',function(){if(novo)form.slug.value=slugify(form.nome.value)});
+      if(ff)ff.addEventListener('change',function(){var file=ff.files[0];if(!file)return;var path='store/'+Date.now()+'-'+slugify(file.name).slice(0,40)+'.'+((file.name.split('.').pop()||'jpg').toLowerCase());
+        db.storage.from('midia').upload(path,file,{contentType:file.type}).then(function(x){ok(x);fotos=[path];toast('Foto enviada. Salve para aplicar.','ok')}).catch(fail)});
+      form.addEventListener('submit',function(ev){ev.preventDefault();
+        var d={nome:form.nome.value.trim(),slug:form.slug.value.trim()||slugify(form.nome.value),linha:form.linha.value,catalogo:form.catalogo.value,descricao:form.descricao.value.trim()||null,preco:form.preco.value.trim()||null,ordem:+form.ordem.value||0,status:form.status.value,fotos:fotos};
+        (novo?db.from('produtos').insert(d).select('id').single():db.from('produtos').update(d).eq('id',id).select('id').single()).then(function(x){toast('Produto salvo.','ok');if(novo)location.hash='#produto/'+ok(x).id;else route()}).catch(fail)});
+    });
+  }
+  ROUTES.moderacao=moderacao;ROUTES.envio=envio;ROUTES.materias=materias;ROUTES.materia=materia;ROUTES.produtos=produtos;ROUTES.produto=produto;
 
   // menu no celular
   boot();
